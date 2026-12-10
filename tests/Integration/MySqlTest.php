@@ -162,6 +162,16 @@ final class MySqlTest extends TestCase
         self::assertSame([2, 2], array_column($query->fetchAll($this->connection), "n"));
     }
 
+    public function testOffsetWithoutLimit(): void
+    {
+        $query = SelectQueryBuilder::create()
+            ->selectColumn("id")
+            ->from("items")
+            ->orderByAttribute("id")
+            ->offset(1);
+        self::assertSame([2, 3], array_column($query->fetchAll($this->connection), "id"));
+    }
+
     #[DataProvider("prepareModes")]
     public function testReadErrorsRemainDistinguishableFromEmptyResultsInSilentMode(bool $emulate): void
     {

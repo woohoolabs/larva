@@ -31,6 +31,7 @@ FIXED:
 - Generate valid LEFT JOIN and RIGHT JOIN clauses.
 - Bind each JOIN condition’s parameters once and in SQL order.
 - Preserve UNION and UNION ALL semantics across multiple branches.
+- Support offsets without an explicit limit.
 
 ## 0.7.3 - 2020-06-23
 

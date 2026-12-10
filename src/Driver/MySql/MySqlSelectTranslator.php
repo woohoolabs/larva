@@ -285,7 +285,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
     private function translateLimit(SelectQueryInterface $query): array
     {
         if ($query->getLimit() === null) {
-            return [];
+            return $query->getOffset() === null ? [] : [$this->createTranslatedClause("LIMIT", "18446744073709551615")];
         }
 
         return [

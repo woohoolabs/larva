@@ -72,4 +72,21 @@ final class MySqlQueryTest extends TestCase
                 ->getParams()
         );
     }
+
+    public function testOffsetWithoutLimitKeepsItsBoundValue(): void
+    {
+        $query = SelectQueryBuilder::create()
+            ->offset(3);
+        $driver = new MySqlDriver();
+        $result = $driver->translateSelectQuery($query->toQuery());
+        self::assertSame("SELECT * LIMIT 18446744073709551615 OFFSET ?", trim($result->getSql()));
+        self::assertSame([3], $result->getParams());
+        $query->limit(0);
+        self::assertSame(
+            [0, 3],
+            $driver
+                ->translateSelectQuery($query->toQuery())
+                ->getParams()
+        );
+    }
 }
