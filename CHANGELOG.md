@@ -38,6 +38,7 @@ FIXED:
 - Translate boolean and null literals in IS predicates and reject unsupported values.
 - Match no rows for an empty IN list and reject an empty NOT IN list.
 - Generate INSERT … SELECT and validate that each insert has exactly one source.
+- Avoid repeatedly copying the parameter list for multi-row inserts.
 
 ## 0.7.3 - 2020-06-23
 

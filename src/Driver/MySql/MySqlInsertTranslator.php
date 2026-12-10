@@ -12,8 +12,6 @@ use WoohooLabs\Larva\Driver\TranslatedQuerySegment;
 use WoohooLabs\Larva\Query\Insert\InsertQueryInterface;
 
 use function array_fill;
-use function array_merge;
-use function array_values;
 use function count;
 use function implode;
 use function rtrim;
@@ -75,7 +73,9 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
 
         foreach ($rows as $row) {
             $values .= "(" . implode(",", array_fill(0, count($row), "?")) . "),";
-            $params = array_merge($params, array_values($row));
+            foreach ($row as $value) {
+                $params[] = $value;
+            }
         }
         $values = rtrim($values, ",");
 

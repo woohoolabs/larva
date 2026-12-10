@@ -136,4 +136,16 @@ final class MySqlQueryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         (new MySqlDriver())->translateInsertQuery($insert->toQuery());
     }
+
+    public function testMultiRowInsertBindsValuesInRowOrder(): void
+    {
+        $insert = InsertQueryBuilder::create()
+            ->into("items")
+            ->columns(["id", "label"])
+            ->multipleValues([["id" => 1, "label" => "one"], ["id" => 2, "label" => null]]);
+        $result = (new MySqlDriver())->translateInsertQuery($insert->toQuery());
+
+        self::assertSame("INSERT INTO `items` (`id`, `label`) VALUES (?,?),(?,?)", trim($result->getSql()));
+        self::assertSame([1, "one", 2, null], $result->getParams());
+    }
 }
