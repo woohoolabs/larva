@@ -10,6 +10,7 @@ BC BREAKS:
 - `fetch()` iterates the first result set. Callers that need subsequent result sets must advance an explicit PDO statement with `nextRowset()`.
 - In silent PDO mode, failed reads throw `RuntimeException`. Empty results still use the normal fetch return values.
 - Bind finite floats. Passing `INF`, `-INF` or `NAN` as a query parameter raises `JsonException`.
+- Transaction reads use the writer connection until commit or rollback succeeds. Queries that depend on replica-specific session state must run outside that transaction.
 
 CHANGED:
 
@@ -24,6 +25,7 @@ FIXED:
 - Report failures to prepare, bind or execute statements in silent PDO mode.
 - Preserve boolean and floating-point values with native and emulated prepares.
 - Fix `MasterSlaveConnection::getLog()` returning the writer’s entries twice and omitting the reader’s entries.
+- Use the writer for reads until a transaction successfully commits or rolls back.
 
 ## 0.7.3 - 2020-06-23
 

@@ -9,6 +9,7 @@ use Pdo\Mysql;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use WoohooLabs\Larva\Connection\MasterSlaveConnection;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 
 use function getenv;
@@ -58,6 +59,27 @@ final class MySqlTest extends TestCase
             ["fraction" => 1.75, "flag" => 0, "optional" => null],
             ["fraction" => -2.5, "flag" => 1, "optional" => 0],
         ], $connection->fetchAll("SELECT * FROM bindings ORDER BY flag"));
+    }
+
+    public function testReadsStayOnWriterUntilTransactionEnds(): void
+    {
+        $writer = $this->connect();
+        $reader = $this->connect();
+        $writer->execute("SET @side = 'writer'");
+        $reader->execute("SET @side = 'reader'");
+        $split = new MasterSlaveConnection($writer, $reader);
+
+        self::assertSame("reader", $split->fetchColumn("SELECT @side"));
+        self::assertTrue($split->beginTransaction());
+        self::assertSame("writer", $split->fetchColumn("SELECT @side"));
+        self::assertSame("writer", $split->fetchAll("SELECT @side AS side")[0]["side"]);
+        self::assertSame("writer", iterator_to_array($split->fetch("SELECT @side AS side"))[0]["side"]);
+        self::assertTrue($split->commit());
+        self::assertSame("reader", $split->fetchColumn("SELECT @side"));
+
+        self::assertTrue($split->beginTransaction());
+        self::assertTrue($split->rollback());
+        self::assertSame("reader", $split->fetchColumn("SELECT @side"));
     }
 
     #[DataProvider("prepareModes")]

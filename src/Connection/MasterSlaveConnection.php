@@ -11,6 +11,8 @@ use function array_merge;
 
 class MasterSlaveConnection implements ConnectionInterface
 {
+    private bool $inTransaction = false;
+
     public static function create(
         ConnectionInterface $masterConnection,
         ConnectionInterface $slaveConnection
@@ -26,17 +28,23 @@ class MasterSlaveConnection implements ConnectionInterface
 
     public function fetchAll(string $sql, array $params = []): array
     {
-        return $this->slaveConnection->fetchAll($sql, $params);
+        return $this
+            ->getReadConnection()
+            ->fetchAll($sql, $params);
     }
 
     public function fetch(string $sql, array $params = []): iterable
     {
-        return $this->slaveConnection->fetch($sql, $params);
+        return $this
+            ->getReadConnection()
+            ->fetch($sql, $params);
     }
 
     public function fetchColumn(string $sql, array $params = []): mixed
     {
-        return $this->slaveConnection->fetchColumn($sql, $params);
+        return $this
+            ->getReadConnection()
+            ->fetchColumn($sql, $params);
     }
 
     public function execute(string $sql, array $params = []): bool
@@ -46,17 +54,32 @@ class MasterSlaveConnection implements ConnectionInterface
 
     public function beginTransaction(): bool
     {
-        return $this->masterConnection->beginTransaction();
+        if (!$this->masterConnection->beginTransaction()) {
+            return false;
+        }
+        $this->inTransaction = true;
+
+        return true;
     }
 
     public function commit(): bool
     {
-        return $this->masterConnection->commit();
+        if (!$this->masterConnection->commit()) {
+            return false;
+        }
+        $this->inTransaction = false;
+
+        return true;
     }
 
     public function rollback(): bool
     {
-        return $this->masterConnection->rollback();
+        if (!$this->masterConnection->rollback()) {
+            return false;
+        }
+        $this->inTransaction = false;
+
+        return true;
     }
 
     public function getLastInsertedId(?string $name = null): string
@@ -66,7 +89,12 @@ class MasterSlaveConnection implements ConnectionInterface
 
     public function getDriver(): DriverInterface
     {
-        return new MasterSlaveDriver($this->masterConnection->getDriver(), $this->slaveConnection->getDriver());
+        return new MasterSlaveDriver(
+            $this->masterConnection->getDriver(),
+            $this
+                ->getReadConnection()
+                ->getDriver()
+        );
     }
 
     public function getLog(): array
@@ -75,5 +103,10 @@ class MasterSlaveConnection implements ConnectionInterface
         $slaveConnectionLog = $this->slaveConnection->getLog();
 
         return array_merge($masterConnectionLog, $slaveConnectionLog);
+    }
+
+    private function getReadConnection(): ConnectionInterface
+    {
+        return $this->inTransaction ? $this->masterConnection : $this->slaveConnection;
     }
 }
