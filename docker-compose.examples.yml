@@ -1,47 +1,47 @@
+name: larva-examples
+
 services:
-    larva-examples-nginx:
-        image: nginx:1.17-alpine
-        container_name: larva-examples-nginx
-        networks:
-            - larva-examples
-        volumes:
-            - .:/code
-        ports:
-            - "$HOST_WEB_PORT:80"
-        env_file:
-            - .env
-        command: /code/build/container/nginx/run.sh
-        depends_on:
-            - larva-examples-php-fpm
+  larva-examples-nginx:
+    image: nginx:1.30.8-alpine
+    volumes:
+      - ./examples:/code/examples:ro
+      - ./build/container/nginx/site.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${HOST_WEB_PORT:-8080}:80"
+    depends_on:
+      - larva-examples-php-fpm
 
-    larva-examples-php-fpm:
-        image: woohoolabs/php-fpm:8.6
-        container_name: larva-examples-php-fpm
-        networks:
-            - larva-examples
-        volumes:
-            - .:/code
-        env_file:
-            - .env
-        command: /code/build/container/php-fpm/run.sh
-        depends_on:
-            - larva-examples-mysql
+  larva-examples-php-fpm:
+    image: woohoolabs/php-fpm:8.6
+    volumes:
+      - .:/code:ro
+      - ./build/container/php-fpm/custom-php.ini:/usr/local/etc/php/conf.d/zz-custom-php.ini:ro
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-db}
+      MYSQL_USER: ${MYSQL_USER:-larva}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-larva}
+    depends_on:
+      larva-examples-mysql:
+        condition: service_healthy
 
-    larva-examples-mysql:
-        image: mysql:8.0
-        container_name: larva-examples-mysql
-        ports:
-            - "$HOST_MYSQL_PORT:3306"
-        networks:
-            - larva-examples
-        volumes:
-            - mysql-data:/var/lib/mysql
-        env_file:
-            - .env
-
-networks:
-    larva-examples:
+  larva-examples-mysql:
+    image: mysql:${MYSQL_VERSION:-8.4}
+    ports:
+      - "127.0.0.1:${HOST_MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./build/db/db.sql:/docker-entrypoint-initdb.d/larva.sql:ro
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-db}
+      MYSQL_USER: ${MYSQL_USER:-larva}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-larva}
+    healthcheck:
+      test: ["CMD-SHELL", 'mysql --host=127.0.0.1 --user="$${MYSQL_USER}" --password="$${MYSQL_PASSWORD}" "$${MYSQL_DATABASE}" --execute="SELECT 1 FROM students LIMIT 1"']
+      interval: 2s
+      timeout: 5s
+      retries: 60
 
 volumes:
-    mysql-data:
-        driver: local
+  mysql-data:
+    name: ${COMPOSE_PROJECT_NAME}_mysql-${MYSQL_VERSION:-8.4}

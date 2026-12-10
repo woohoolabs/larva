@@ -124,8 +124,9 @@ InsertQueryBuilder::create()
 
 ## Examples
 
-Have a look at the [examples directory](https://github.com/woohoolabs/larva/blob/master/examples/) for a really basic
-example. Don't forget to run `composer install` first in Larva's root directory if you want to try it out!
+Run `make up` from the project directory and open [the example](http://localhost:8080).
+Docker Compose starts Nginx, PHP-FPM and a MySQL database with sample data for
+the [queries in the example](examples/index.php). Run `make down` when you finish.
 
 ## Versioning
 
@@ -137,13 +138,10 @@ Please see [CHANGELOG](CHANGELOG.md) for more information what has changed recen
 
 ## Testing
 
-Larva has a PHPUnit test suite. To run the tests, run the following command from the project folder:
-
-``` bash
-$ vendor/bin/phpunit
-```
-
-Additionally, you may run `docker compose up` or `make test` to execute the tests.
+Run `make test` with Docker Compose to install the locked dependencies and run
+the unit and MySQL integration tests. Run `make qa` to include PHPStan and
+PHP_CodeSniffer. See the [testing guide](CONTRIBUTING.md#testing) for version
+overrides, individual tests and running PHPUnit directly.
 
 ## Contributing
 

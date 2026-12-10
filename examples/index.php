@@ -14,7 +14,7 @@ use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
 use WoohooLabs\Larva\Query\Update\UpdateQueryBuilder;
 
-$connectionFactory = ConnectionFactory::createFromFile("config.php");
+$connectionFactory = ConnectionFactory::createFromFile(__DIR__ . "/config.php");
 $connection = $connectionFactory->createConnection("default");
 
 $result1 = SelectQueryBuilder::create()
