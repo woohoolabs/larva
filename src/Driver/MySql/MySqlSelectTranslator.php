@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Driver\MySql;
 
+use InvalidArgumentException;
 use WoohooLabs\Larva\Driver\AbstractQueryTranslator;
 use WoohooLabs\Larva\Driver\SelectTranslatorInterface;
 use WoohooLabs\Larva\Driver\TranslatedQuerySegment;
@@ -13,6 +14,8 @@ use WoohooLabs\Larva\Query\Select\SelectQueryInterface;
 use function array_fill;
 use function count;
 use function implode;
+use function is_string;
+use function strtoupper;
 
 class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTranslatorInterface
 {
@@ -381,7 +384,14 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $prefix = $condition["prefix"] ? "`" . $condition["prefix"] . "`." : "";
         $column = $condition["column"];
         $negation = $condition["not"] ? " NOT" : "";
-        $value = $condition["value"] ?? "NULL";
+        $input = $condition["value"];
+        $value = match (is_string($input) ? strtoupper($input) : $input) {
+            null, "NULL" => "NULL",
+            true, "TRUE" => "TRUE",
+            false, "FALSE" => "FALSE",
+            "UNKNOWN" => "UNKNOWN",
+            default => throw new InvalidArgumentException("IS accepts only NULL, TRUE, FALSE or UNKNOWN."),
+        };
 
         $querySegment->add("$prefix`$column` IS$negation $value");
     }

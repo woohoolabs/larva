@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Tests\Driver;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
@@ -88,5 +89,24 @@ final class MySqlQueryTest extends TestCase
                 ->translateSelectQuery($query->toQuery())
                 ->getParams()
         );
+    }
+
+    public static function isLiterals(): array
+    {
+        return [[null, "NULL"], [true, "TRUE"], [false, "FALSE"], ["unknown", "UNKNOWN"], ["True", "TRUE"], ["null", "NULL"]];
+    }
+
+    #[DataProvider("isLiterals")]
+    public function testIsNotAcceptsMysqlLiterals(mixed $value, string $expected): void
+    {
+        $query = SelectQueryBuilder::create()
+            ->where(
+                ConditionBuilder::create()
+                    ->isNot("flag", $value, "i")
+            );
+        $result = (new MySqlDriver())->translateSelectQuery($query->toQuery());
+
+        self::assertStringEndsWith("`i`.`flag` IS NOT " . $expected, $result->getSql());
+        self::assertSame([], $result->getParams());
     }
 }

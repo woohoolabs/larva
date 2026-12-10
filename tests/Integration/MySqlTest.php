@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Tests\Integration;
 
+use InvalidArgumentException;
 use PDO;
 use Pdo\Mysql;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -160,6 +161,27 @@ final class MySqlTest extends TestCase
 
         self::assertSame([1, 2, 2], $query->getParams($this->connection));
         self::assertSame([2, 2], array_column($query->fetchAll($this->connection), "n"));
+    }
+
+    public function testIsPredicates(): void
+    {
+        foreach ([[true, 1], [false, 2], [null, 3], ["UNKNOWN", 3]] as [$value, $expected]) {
+            $query = SelectQueryBuilder::create()
+                ->selectColumn("id")
+                ->from("items")
+                ->where(
+                    ConditionBuilder::create()
+                        ->is("flag", $value)
+                );
+            self::assertSame($expected, $query->fetchColumn($this->connection));
+        }
+        $this->expectException(InvalidArgumentException::class);
+        SelectQueryBuilder::create()
+            ->where(
+                ConditionBuilder::create()
+                    ->isNot("flag", "invalid")
+            )
+            ->getSql($this->connection);
     }
 
     public function testOffsetWithoutLimit(): void

@@ -12,6 +12,7 @@ BC BREAKS:
 - Bind finite floats. Passing `INF`, `-INF` or `NAN` as a query parameter raises `JsonException`.
 - Transaction reads use the writer connection until commit or rollback succeeds. Queries that depend on replica-specific session state must run outside that transaction.
 - An explicit `modes` list replaces every default MySQL SQL mode. Omit it or pass `null` to use Larva’s defaults. Pass `[]` to disable all session SQL modes.
+- `is()` and `isNot()` throw `InvalidArgumentException` for unsupported literals. Use `raw()` for other SQL predicates.
 
 CHANGED:
 
@@ -32,6 +33,7 @@ FIXED:
 - Bind each JOIN condition’s parameters once and in SQL order.
 - Preserve UNION and UNION ALL semantics across multiple branches.
 - Support offsets without an explicit limit.
+- Translate boolean and null literals in IS predicates and reject unsupported values.
 
 ## 0.7.3 - 2020-06-23
 

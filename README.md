@@ -49,6 +49,9 @@ For example, `["ANSI_QUOTES"]` enables only that mode and `[]` disables all mode
 
 ## Advanced Usage
 
+Pass `null`, `true` or `false` to `is()` and `isNot()`. The strings `NULL`,
+`TRUE`, `FALSE` and `UNKNOWN` are also accepted, regardless of case.
+
 ## Examples
 
 Have a look at the [examples directory](https://github.com/woohoolabs/larva/blob/master/examples/) for a really basic
