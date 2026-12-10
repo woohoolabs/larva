@@ -177,11 +177,11 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
 
                 $segments[] = $this->createTranslatedClause("ON", "($on)", $params);
             } else {
-                $type = $join["type"];
+                $type = $join["type"] === "" ? "JOIN" : $join["type"] . " JOIN";
                 $table = $join["table"];
                 $alias = $join["alias"] === "" ? "" : " AS `" . $join["alias"] . "`";
 
-                $segments[] = $this->createTranslatedClause("{$type}JOIN", "`{$table}`{$alias}", $params);
+                $segments[] = $this->createTranslatedClause($type, "`{$table}`{$alias}", $params);
             }
         }
 

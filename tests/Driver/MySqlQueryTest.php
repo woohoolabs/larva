@@ -9,6 +9,8 @@ use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
 
+use function trim;
+
 final class MySqlQueryTest extends TestCase
 {
     public function testDerivedTableKeepsItsBindingsBeforeTheOuterPredicate(): void
@@ -31,5 +33,16 @@ final class MySqlQueryTest extends TestCase
         self::assertStringContainsString("FROM (", $result->getSql());
         self::assertStringContainsString(") AS `filtered`", $result->getSql());
         self::assertSame([5, 10], $result->getParams());
+    }
+
+    public function testOuterJoinKeywords(): void
+    {
+        $query = SelectQueryBuilder::create()
+            ->from("items")
+            ->leftJoin("names", "n")
+            ->rightJoin("tags", "t");
+        $result = (new MySqlDriver())->translateSelectQuery($query->toQuery());
+
+        self::assertSame("SELECT * FROM `items` LEFT JOIN `names` AS `n` RIGHT JOIN `tags` AS `t`", trim($result->getSql()));
     }
 }

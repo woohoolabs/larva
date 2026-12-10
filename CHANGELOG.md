@@ -28,6 +28,7 @@ FIXED:
 - Fix `MasterSlaveConnection::getLog()` returning the writer’s entries twice and omitting the reader’s entries.
 - Use the writer for reads until a transaction successfully commits or rolls back.
 - Use the inner query and its parameters when selecting from a derived table.
+- Generate valid LEFT JOIN and RIGHT JOIN clauses.
 
 ## 0.7.3 - 2020-06-23
 
