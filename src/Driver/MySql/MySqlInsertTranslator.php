@@ -19,11 +19,9 @@ use function rtrim;
 
 class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTranslatorInterface
 {
-    private SelectTranslatorInterface $selectTranslator;
-
-    public function __construct(SelectTranslatorInterface $selectTranslator)
-    {
-        $this->selectTranslator = $selectTranslator;
+    public function __construct(
+        private readonly SelectTranslatorInterface $selectTranslator
+    ) {
     }
 
     public function translateInsertQuery(InsertQueryInterface $query): TranslatedQuerySegment

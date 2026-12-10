@@ -9,42 +9,30 @@ use WoohooLabs\Larva\Connection\Logger;
 
 class LoggerTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getLogWhenDisabled(): void
+    public function testGetLogWhenDisabled(): void
     {
         $logger = new Logger(false);
 
-        $this->assertEmpty($logger->getLog());
+        $this->assertSame([], $logger->getLog());
     }
 
-    /**
-     * @test
-     */
-    public function logWhenDisabled(): void
+    public function testLogWhenDisabled(): void
     {
         $logger = new Logger(false);
 
         $logger->log("SELECT 1", true);
 
-        $this->assertEmpty($logger->getLog());
+        $this->assertSame([], $logger->getLog());
     }
 
-    /**
-     * @test
-     */
-    public function getTimeWhenDisabled(): void
+    public function testGetTimeWhenDisabled(): void
     {
         $logger = new Logger(false);
 
         $this->assertNull($logger->getTime());
     }
 
-    /**
-     * @test
-     */
-    public function isEnabledWhenDisabled(): void
+    public function testIsEnabledWhenDisabled(): void
     {
         $logger = new Logger(false);
 

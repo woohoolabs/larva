@@ -12,10 +12,7 @@ interface ConnectionInterface
 
     public function fetch(string $sql, array $params = []): iterable;
 
-    /**
-     * @return mixed
-     */
-    public function fetchColumn(string $sql, array $params = []);
+    public function fetchColumn(string $sql, array $params = []): mixed;
 
     public function execute(string $sql, array $params = []): bool;
 

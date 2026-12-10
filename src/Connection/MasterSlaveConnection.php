@@ -11,9 +11,6 @@ use function array_merge;
 
 class MasterSlaveConnection implements ConnectionInterface
 {
-    private ConnectionInterface $masterConnection;
-    private ConnectionInterface $slaveConnection;
-
     public static function create(
         ConnectionInterface $masterConnection,
         ConnectionInterface $slaveConnection
@@ -21,10 +18,10 @@ class MasterSlaveConnection implements ConnectionInterface
         return new MasterSlaveConnection($masterConnection, $slaveConnection);
     }
 
-    public function __construct(ConnectionInterface $masterConnection, ConnectionInterface $slaveConnection)
-    {
-        $this->masterConnection = $masterConnection;
-        $this->slaveConnection = $slaveConnection;
+    public function __construct(
+        private readonly ConnectionInterface $masterConnection,
+        private readonly ConnectionInterface $slaveConnection
+    ) {
     }
 
     public function fetchAll(string $sql, array $params = []): array
@@ -37,10 +34,7 @@ class MasterSlaveConnection implements ConnectionInterface
         return $this->slaveConnection->fetch($sql, $params);
     }
 
-    /**
-     * @return mixed
-     */
-    public function fetchColumn(string $sql, array $params = [])
+    public function fetchColumn(string $sql, array $params = []): mixed
     {
         return $this->slaveConnection->fetchColumn($sql, $params);
     }

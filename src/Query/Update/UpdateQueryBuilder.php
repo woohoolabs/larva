@@ -35,10 +35,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $this;
     }
 
-    /**
-     * @param mixed $value
-     */
-    public function setValue(string $column, $value): UpdateQueryBuilderInterface
+    public function setValue(string $column, mixed $value): UpdateQueryBuilderInterface
     {
         $this->values[] = [
             "type" => "value",

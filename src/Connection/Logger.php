@@ -10,11 +10,10 @@ use function microtime;
 class Logger
 {
     private array $log = [];
-    private bool $isEnabled;
 
-    public function __construct(bool $isEnabled)
-    {
-        $this->isEnabled = $isEnabled;
+    public function __construct(
+        private readonly bool $isEnabled
+    ) {
     }
 
     public function getTime(): ?float

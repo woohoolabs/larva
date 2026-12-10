@@ -9,12 +9,11 @@ use DomainException;
 use function count;
 use function in_array;
 use function is_array;
+use function is_string;
 use function random_int;
 
 class ConnectionFactory
 {
-    private array $config;
-
     public static function createFromFile(string $path): ConnectionFactory
     {
         $config = require $path;
@@ -27,9 +26,9 @@ class ConnectionFactory
         return new ConnectionFactory($config);
     }
 
-    public function __construct(array $config)
-    {
-        $this->config = $config;
+    public function __construct(
+        private readonly array $config
+    ) {
     }
 
     public function createConnection(string $connectionName): ConnectionInterface
@@ -54,9 +53,12 @@ class ConnectionFactory
         }
     }
 
+    /**
+     * @param array<string, mixed> $connection
+     */
     private function createMasterSlaveConnectionFromArray(string $name, array $connection): MasterSlaveConnection
     {
-        if (isset($connection["master"]) === false) {
+        if (is_string($connection["master"] ?? null) === false) {
             throw new DomainException("Master connection name isn't supplied!");
         }
 
@@ -69,15 +71,22 @@ class ConnectionFactory
         }
 
         $slaveNumber = random_int(0, count($connection["slaves"]) - 1);
+        $slave = $connection["slaves"][$slaveNumber] ?? null;
+        if (is_string($slave) === false) {
+            throw new DomainException("Invalid slave connection name!");
+        }
 
         return MasterSlaveConnection::create(
             $this->createConnection($connection["master"]),
-            $this->createConnection($connection["slaves"][$slaveNumber])
+            $this->createConnection($slave)
         );
     }
 
     /**
-     * @param array<string, mixed> $connection
+     * @param array{
+     *     host?: string, port?: int, database?: string, user?: string, password?: string,
+     *     charset?: string, collation?: string, modes?: string[], options?: array<int, mixed>, log?: bool
+     * } $connection
      */
     private function createMySqlConnectionFromArray(array $connection): MySqlPdoConnection
     {

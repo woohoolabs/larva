@@ -12,13 +12,10 @@ use WoohooLabs\Larva\Query\Update\UpdateQueryInterface;
 
 class MasterSlaveDriver implements DriverInterface
 {
-    private DriverInterface $masterDriver;
-    private DriverInterface $slaveDriver;
-
-    public function __construct(DriverInterface $masterDriver, DriverInterface $slaveDriver)
-    {
-        $this->masterDriver = $masterDriver;
-        $this->slaveDriver = $slaveDriver;
+    public function __construct(
+        private readonly DriverInterface $masterDriver,
+        private readonly DriverInterface $slaveDriver
+    ) {
     }
 
     public function translateSelectQuery(SelectQueryInterface $query): TranslatedQuerySegment

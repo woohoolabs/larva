@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Connection;
 
-use PDO;
+use Pdo\Mysql;
 use WoohooLabs\Larva\Driver\DriverInterface;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
 
@@ -25,7 +25,7 @@ class MySqlPdoConnection extends AbstractPdoConnection
         bool $isLogging = false
     ) {
         $dsn = "mysql:host=$host;dbname=$database;port=$port;charset=$charset";
-        $options[PDO::MYSQL_ATTR_INIT_COMMAND] = self::getInitCommand($charset, $collation, $modes);
+        $options[Mysql::ATTR_INIT_COMMAND] = self::getInitCommand($charset, $collation, $modes);
 
         parent::__construct($dsn, $username, $password, $options, $isLogging);
     }

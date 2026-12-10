@@ -14,11 +14,9 @@ use function rtrim;
 
 class MySqlUpdateTranslator extends AbstractQueryTranslator implements UpdateTranslatorInterface
 {
-    private MySqlSelectTranslator $selectTranslator;
-
-    public function __construct(MySqlSelectTranslator $conditionsTranslator)
-    {
-        $this->selectTranslator = $conditionsTranslator;
+    public function __construct(
+        private readonly MySqlSelectTranslator $conditionsTranslator
+    ) {
     }
 
     public function translateUpdateQuery(UpdateQueryInterface $query): TranslatedQuerySegment
@@ -88,7 +86,7 @@ class MySqlUpdateTranslator extends AbstractQueryTranslator implements UpdateTra
             return [];
         }
 
-        $querySegment = $this->selectTranslator->translateConditions($where);
+        $querySegment = $this->conditionsTranslator->translateConditions($where);
 
         return [
             $this->createTranslatedClause("WHERE", $querySegment->getSql(), $querySegment->getParams()),

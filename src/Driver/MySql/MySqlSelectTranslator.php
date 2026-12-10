@@ -92,10 +92,10 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $selectExpressions = $this->getSelectExpressions($query);
 
         if ($selectExpressions === []) {
-            return $this->createTranslatedClause("${union}SELECT$distinct", "*");
+            return $this->createTranslatedClause("{$union}SELECT$distinct", "*");
         }
 
-        return $this->createTranslatedClause("${union}SELECT$distinct", implode(",", $selectExpressions));
+        return $this->createTranslatedClause("{$union}SELECT$distinct", implode(",", $selectExpressions));
     }
 
     private function getSelectExpressions(SelectQueryInterface $query): array
@@ -181,7 +181,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
                 $table = $join["table"];
                 $alias = $join["alias"] === "" ? "" : " AS `" . $join["alias"] . "`";
 
-                $segments[] = $this->createTranslatedClause("${type}JOIN", "`${table}`${alias}", $params);
+                $segments[] = $this->createTranslatedClause("{$type}JOIN", "`{$table}`{$alias}", $params);
             }
         }
 
@@ -258,7 +258,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
 
             $direction = $orderBy["direction"] ? " " . $orderBy["direction"] : "";
 
-            $querySegment->add("${expression}${direction}");
+            $querySegment->add("{$expression}{$direction}");
 
             if ($i < $count - 1) {
                 $querySegment->add(", ");
@@ -403,7 +403,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $values = $condition["values"];
         $valuePattern = implode(",", array_fill(0, count($values), "?"));
 
-        $querySegment->add("$prefix`$column` ${negation}IN ($valuePattern)", $values);
+        $querySegment->add("$prefix`$column` {$negation}IN ($valuePattern)", $values);
     }
 
     private function translateInSubselect(TranslatedQuerySegment $querySegment, array $condition): void
@@ -415,7 +415,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $subselect = $this->translateSelectQuery($condition["subselect"]);
         $subselectSql = $subselect->getSql();
 
-        $querySegment->add("$prefix`$column` ${negation}IN ($subselectSql)", $subselect->getParams());
+        $querySegment->add("$prefix`$column` {$negation}IN ($subselectSql)", $subselect->getParams());
     }
 
     private function translateExists(TranslatedQuerySegment $querySegment, array $condition): void
@@ -425,7 +425,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $subselect = $this->translateSelectQuery($condition["subselect"]);
         $subselectSql = $subselect->getSql();
 
-        $querySegment->add("${negation}EXISTS ($subselectSql)", $subselect->getParams());
+        $querySegment->add("{$negation}EXISTS ($subselectSql)", $subselect->getParams());
     }
 
     private function translateQuantification(TranslatedQuerySegment $querySegment, array $condition): void
