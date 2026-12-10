@@ -7,6 +7,7 @@ ADDED:
 BC BREAKS:
 
 - Run Larva on PHP 8.4 or later. Custom implementations of the connection and query builder interfaces must match their new native signatures, including the `mixed` return type on `fetchColumn()`.
+- `fetch()` iterates the first result set. Callers that need subsequent result sets must advance an explicit PDO statement with `nextRowset()`.
 
 CHANGED:
 
@@ -16,6 +17,8 @@ CHANGED:
 REMOVED:
 
 FIXED:
+
+- Stream rows from the first PDO result set and release its cursor when iteration ends.
 
 ## 0.7.3 - 2020-06-23
 

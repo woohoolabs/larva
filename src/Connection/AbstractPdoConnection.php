@@ -57,11 +57,13 @@ abstract class AbstractPdoConnection implements ConnectionInterface
             ->prepare($sql);
         $this->executePreparedStatement($statement, $sql, $params);
 
-        while ($statement->nextRowset()) {
-            yield $statement->fetch();
+        try {
+            while (($row = $statement->fetch()) !== false) {
+                yield $row;
+            }
+        } finally {
+            $statement->closeCursor();
         }
-
-        return [];
     }
 
     public function fetchColumn(string $sql, array $params = []): mixed
