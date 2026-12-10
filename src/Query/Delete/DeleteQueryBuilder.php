@@ -35,9 +35,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
 
     public function addWhereGroup(ConditionBuilderInterface $where, string $operator = "AND"): DeleteQueryBuilderInterface
     {
-        if ($this->where === null) {
-            $this->where = new ConditionBuilder();
-        }
+        $this->where = $this->where === null ? new ConditionBuilder() : clone $this->where;
 
         $this->where->addConditionGroup($where, $operator);
 

@@ -15,6 +15,7 @@ BC BREAKS:
 - `is()` and `isNot()` throw `InvalidArgumentException` for unsupported literals. Use `raw()` for other SQL predicates.
 - `notInValues()` with an empty list throws `InvalidArgumentException` during translation. Omit the predicate explicitly if all rows should match.
 - An insert with no source or with both VALUES and SELECT throws `InvalidArgumentException` during translation.
+- Adding a condition to a cloned builder no longer changes its source. Apply shared predicates before cloning.
 
 CHANGED:
 
@@ -39,6 +40,7 @@ FIXED:
 - Match no rows for an empty IN list and reject an empty NOT IN list.
 - Generate INSERT … SELECT and validate that each insert has exactly one source.
 - Avoid repeatedly copying the parameter list for multi-row inserts.
+- Preserve WHERE and HAVING conditions on the original query when extending a clone.
 
 ## 0.7.3 - 2020-06-23
 

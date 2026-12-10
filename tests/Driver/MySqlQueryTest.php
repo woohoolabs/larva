@@ -9,8 +9,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
+use WoohooLabs\Larva\Query\Delete\DeleteQueryBuilder;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
+use WoohooLabs\Larva\Query\Update\UpdateQueryBuilder;
 
 use function trim;
 
@@ -147,5 +149,48 @@ final class MySqlQueryTest extends TestCase
 
         self::assertSame("INSERT INTO `items` (`id`, `label`) VALUES (?,?),(?,?)", trim($result->getSql()));
         self::assertSame([1, "one", 2, null], $result->getParams());
+    }
+
+    public function testAddingConditionsToClonedWritesPreservesBothOriginals(): void
+    {
+        $where = ConditionBuilder::create()
+            ->columnToValue("id", ">", 1);
+        $update = UpdateQueryBuilder::create()
+            ->table("items")
+            ->setValue("flag", 2)
+            ->where($where);
+        $delete = DeleteQueryBuilder::create()
+            ->from("items")
+            ->where($where);
+        $extra = ConditionBuilder::create()
+            ->columnToValue("id", "<", 3);
+        $filteredUpdate = (clone $update)->addWhereGroup($extra);
+        $filteredDelete = (clone $delete)->addWhereGroup($extra);
+        $driver = new MySqlDriver();
+
+        self::assertSame(
+            [2, 1, 3],
+            $driver
+                ->translateUpdateQuery($filteredUpdate->toQuery())
+                ->getParams()
+        );
+        self::assertSame(
+            [1, 3],
+            $driver
+                ->translateDeleteQuery($filteredDelete->toQuery())
+                ->getParams()
+        );
+        self::assertSame(
+            [2, 1],
+            $driver
+                ->translateUpdateQuery($update->toQuery())
+                ->getParams()
+        );
+        self::assertSame(
+            [1],
+            $driver
+                ->translateDeleteQuery($delete->toQuery())
+                ->getParams()
+        );
     }
 }

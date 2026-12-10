@@ -251,6 +251,34 @@ final class MySqlTest extends TestCase
             ->execute($this->connection);
     }
 
+    public function testChangingAClonedQueryLeavesTheOriginalConditionsUntouched(): void
+    {
+        $base = SelectQueryBuilder::create()
+            ->from("items")
+            ->selectColumn("id")
+            ->where(
+                ConditionBuilder::create()
+                    ->columnToValue("id", ">", 0)
+            )
+            ->having(
+                ConditionBuilder::create()
+                    ->columnToValue("id", "<", 4)
+            )
+            ->orderByAttribute("id");
+        $subset = clone $base;
+        $subset->addWhereGroup(
+            ConditionBuilder::create()
+                ->columnToValue("id", ">=", 2)
+        );
+        $subset->addHavingGroup(
+            ConditionBuilder::create()
+                ->columnToValue("id", "<=", 2)
+        );
+
+        self::assertSame([2], array_column($subset->fetchAll($this->connection), "id"));
+        self::assertSame([1, 2, 3], array_column($base->fetchAll($this->connection), "id"));
+    }
+
     #[DataProvider("prepareModes")]
     public function testReadErrorsRemainDistinguishableFromEmptyResultsInSilentMode(bool $emulate): void
     {

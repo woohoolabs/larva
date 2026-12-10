@@ -158,9 +158,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
 
     public function addWhereGroup(ConditionBuilderInterface $where, string $operator = "AND"): SelectQueryBuilderInterface
     {
-        if ($this->where === null) {
-            $this->where = new ConditionBuilder();
-        }
+        $this->where = $this->where === null ? new ConditionBuilder() : clone $this->where;
 
         $this->where->addConditionGroup($where, $operator);
 
@@ -192,9 +190,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
 
     public function addHavingGroup(ConditionBuilderInterface $having, string $operator = "AND"): SelectQueryBuilderInterface
     {
-        if ($this->having === null) {
-            $this->having = new ConditionBuilder();
-        }
+        $this->having = $this->having === null ? new ConditionBuilder() : clone $this->having;
 
         $this->having->addConditionGroup($having, $operator);
 

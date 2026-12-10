@@ -85,9 +85,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
 
     public function addWhereGroup(ConditionBuilderInterface $where, string $operator = "AND"): UpdateQueryBuilderInterface
     {
-        if ($this->where === null) {
-            $this->where = new ConditionBuilder();
-        }
+        $this->where = $this->where === null ? new ConditionBuilder() : clone $this->where;
 
         $this->where->addConditionGroup($where, $operator);
 
