@@ -65,7 +65,9 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
     public function setRawValues(array $values, array $params = []): UpdateQueryBuilderInterface
     {
         foreach ($values as $column => $value) {
-            $this->setRawValue($column, $value);
+            // These assignments are consecutive in SET and share one ordered list of parameters.
+            $this->setRawValue($column, $value, $params);
+            $params = [];
         }
 
         return $this;

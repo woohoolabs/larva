@@ -42,6 +42,7 @@ FIXED:
 - Generate INSERT … SELECT and validate that each insert has exactly one source.
 - Avoid repeatedly copying the parameter list for multi-row inserts.
 - Preserve WHERE and HAVING conditions on the original query when extending a clone.
+- Preserve the parameters passed to setRawValues().
 
 ## 0.7.3 - 2020-06-23
 

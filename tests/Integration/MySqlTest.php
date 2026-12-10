@@ -310,4 +310,19 @@ final class MySqlTest extends TestCase
         $this->expectException(RuntimeException::class);
         $connection->fetchAll("SELECT id FROM missing_table");
     }
+
+    public function testRawUpdateAssignmentsKeepTheirParametersInOrder(): void
+    {
+        $query = UpdateQueryBuilder::create()
+            ->table("items")
+            ->setValue("flag", true)
+            ->setRawValues(["label" => "CONCAT(?, ?)", "id" => "id + ?"], ["new", " label", 10])
+            ->where(
+                ConditionBuilder::create()
+                    ->columnToValue("id", "=", 1)
+            );
+
+        self::assertTrue($query->execute($this->connection));
+        self::assertSame("new label", $this->connection->fetchColumn("SELECT label FROM items WHERE id = 11 AND flag"));
+    }
 }
