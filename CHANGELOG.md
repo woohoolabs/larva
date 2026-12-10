@@ -23,6 +23,7 @@ FIXED:
 - Stream rows from the first PDO result set and release its cursor when iteration ends.
 - Report failures to prepare, bind or execute statements in silent PDO mode.
 - Preserve boolean and floating-point values with native and emulated prepares.
+- Fix `MasterSlaveConnection::getLog()` returning the writer’s entries twice and omitting the reader’s entries.
 
 ## 0.7.3 - 2020-06-23
 

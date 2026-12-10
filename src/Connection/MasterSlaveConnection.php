@@ -72,7 +72,7 @@ class MasterSlaveConnection implements ConnectionInterface
     public function getLog(): array
     {
         $masterConnectionLog = $this->masterConnection->getLog();
-        $slaveConnectionLog = $this->masterConnection->getLog();
+        $slaveConnectionLog = $this->slaveConnection->getLog();
 
         return array_merge($masterConnectionLog, $slaveConnectionLog);
     }
