@@ -53,6 +53,20 @@ For example, `["ANSI_QUOTES"]` enables only that mode and `[]` disables all mode
 `InvalidArgumentException`. Handle an empty exclusion list explicitly when the
 intended result is to match every row.
 
+The MySQL update builder requires an explicit WHERE condition. To update every
+row intentionally, pass a constant predicate to this query:
+
+```php
+UpdateQueryBuilder::create()
+    ->table("items")
+    ->setValue("needs_sync", true)
+    ->where(
+        ConditionBuilder::create()
+            ->raw("1 = 1")
+    )
+    ->execute($connection);
+```
+
 Pass `null`, `true` or `false` to `is()` and `isNot()`. The strings `NULL`,
 `TRUE`, `FALSE` and `UNKNOWN` are also accepted, regardless of case.
 

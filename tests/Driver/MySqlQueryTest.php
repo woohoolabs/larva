@@ -193,4 +193,14 @@ final class MySqlQueryTest extends TestCase
                 ->getParams()
         );
     }
+
+    public function testEmptyWhereIsRejectedForUpdate(): void
+    {
+        $update = UpdateQueryBuilder::create()
+            ->table("items")
+            ->setValue("flag", false)
+            ->where(ConditionBuilder::create());
+        $this->expectException(InvalidArgumentException::class);
+        (new MySqlDriver())->translateUpdateQuery($update->toQuery());
+    }
 }

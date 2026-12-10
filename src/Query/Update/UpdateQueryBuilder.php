@@ -20,11 +20,6 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return new UpdateQueryBuilder();
     }
 
-    public function __construct()
-    {
-        $this->where = new ConditionBuilder();
-    }
-
     public function table(string $table, string $alias = ""): UpdateQueryBuilderInterface
     {
         $this->table = [

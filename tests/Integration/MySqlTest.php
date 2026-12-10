@@ -279,6 +279,29 @@ final class MySqlTest extends TestCase
         self::assertSame([1, 2, 3], array_column($base->fetchAll($this->connection), "id"));
     }
 
+    public function testAnExplicitPredicateCanUpdateEveryRow(): void
+    {
+        UpdateQueryBuilder::create()
+            ->table("items")
+            ->setValue("flag", true)
+            ->where(
+                ConditionBuilder::create()
+                    ->raw("1 = 1")
+            )
+            ->execute($this->connection);
+
+        self::assertSame(3, $this->connection->fetchColumn("SELECT COUNT(*) FROM items WHERE flag"));
+    }
+
+    public function testUpdateWithoutConditionIsRejectedBeforeExecution(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        UpdateQueryBuilder::create()
+            ->table("items")
+            ->setValue("flag", true)
+            ->execute($this->connection);
+    }
+
     #[DataProvider("prepareModes")]
     public function testReadErrorsRemainDistinguishableFromEmptyResultsInSilentMode(bool $emulate): void
     {

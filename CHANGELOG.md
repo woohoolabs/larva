@@ -16,6 +16,7 @@ BC BREAKS:
 - `notInValues()` with an empty list throws `InvalidArgumentException` during translation. Omit the predicate explicitly if all rows should match.
 - An insert with no source or with both VALUES and SELECT throws `InvalidArgumentException` during translation.
 - Adding a condition to a cloned builder no longer changes its source. Apply shared predicates before cloning.
+- UPDATE requires an explicit WHERE condition. A missing or empty condition raises `InvalidArgumentException` during translation. To update every row, use an explicit `1 = 1` predicate.
 
 CHANGED:
 
