@@ -10,9 +10,14 @@ use PDOStatement;
 use RuntimeException;
 use WoohooLabs\Larva\Driver\DriverInterface;
 
+use function is_bool;
 use function is_float;
 use function is_int;
 use function is_string;
+use function json_encode;
+
+use const JSON_PRESERVE_ZERO_FRACTION;
+use const JSON_THROW_ON_ERROR;
 
 abstract class AbstractPdoConnection implements ConnectionInterface
 {
@@ -180,10 +185,16 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         foreach ($params as $key => $value) {
             if ($value === null) {
                 $bindType = PDO::PARAM_NULL;
-            } elseif (is_int($value) || is_float($value)) {
+            } elseif (is_bool($value)) {
+                $bindType = PDO::PARAM_BOOL;
+            } elseif (is_int($value)) {
                 $bindType = PDO::PARAM_INT;
             } else {
                 $bindType = PDO::PARAM_STR;
+                if (is_float($value)) {
+                    // PDO has no floating-point parameter type.
+                    $value = json_encode($value, JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR);
+                }
             }
 
             $bindKey = is_string($key) ? $key : $key + 1;

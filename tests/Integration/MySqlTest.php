@@ -47,6 +47,20 @@ final class MySqlTest extends TestCase
     }
 
     #[DataProvider("prepareModes")]
+    public function testFloatBoolAndNullBindings(bool $emulate): void
+    {
+        $connection = $this->connect(options: [PDO::ATTR_EMULATE_PREPARES => $emulate]);
+        $connection->execute("CREATE TEMPORARY TABLE bindings (fraction DOUBLE, flag BOOLEAN, optional INT NULL)");
+        $connection->execute("INSERT INTO bindings VALUES (:f, :b, :n)", ["f" => 1.75, "b" => false, "n" => null]);
+        $connection->execute("INSERT INTO bindings VALUES (?, ?, ?)", [-2.5, true, 0]);
+
+        self::assertSame([
+            ["fraction" => 1.75, "flag" => 0, "optional" => null],
+            ["fraction" => -2.5, "flag" => 1, "optional" => 0],
+        ], $connection->fetchAll("SELECT * FROM bindings ORDER BY flag"));
+    }
+
+    #[DataProvider("prepareModes")]
     public function testReadErrorsRemainDistinguishableFromEmptyResultsInSilentMode(bool $emulate): void
     {
         $connection = $this->connect(options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT, PDO::ATTR_EMULATE_PREPARES => $emulate]);
