@@ -71,8 +71,11 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
         $values = "";
         $params = [];
 
+        $patterns = [];
         foreach ($rows as $row) {
-            $values .= "(" . implode(",", array_fill(0, count($row), "?")) . "),";
+            $width = count($row);
+            $patterns[$width] ??= "(" . implode(",", array_fill(0, $width, "?")) . "),";
+            $values .= $patterns[$width];
             foreach ($row as $value) {
                 $params[] = $value;
             }

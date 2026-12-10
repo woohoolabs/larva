@@ -46,7 +46,7 @@ FIXED:
 - Translate boolean and null literals in IS predicates and reject unsupported values.
 - Match no rows for an empty IN list and reject an empty NOT IN list.
 - Generate INSERT … SELECT and validate that each insert has exactly one source.
-- Avoid repeatedly copying the parameter list for multi-row inserts.
+- Avoid repeatedly copying parameters and rebuilding identical placeholder lists for multi-row inserts.
 - Preserve WHERE and HAVING conditions on the original query when extending a clone.
 - Preserve the parameters passed to setRawValues().
 
