@@ -46,19 +46,27 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
 
     public function execute(ConnectionInterface $connection): bool
     {
-        $sql = $connection->getDriver()->translateDeleteQuery($this);
+        $sql = $connection
+            ->getDriver()
+            ->translateDeleteQuery($this);
 
         return $connection->execute($sql->getSql(), $sql->getParams());
     }
 
     public function getSql(ConnectionInterface $connection): string
     {
-        return $connection->getDriver()->translateDeleteQuery($this)->getSql();
+        return $connection
+            ->getDriver()
+            ->translateDeleteQuery($this)
+            ->getSql();
     }
 
     public function getParams(ConnectionInterface $connection): array
     {
-        return $connection->getDriver()->translateDeleteQuery($this)->getParams();
+        return $connection
+            ->getDriver()
+            ->translateDeleteQuery($this)
+            ->getParams();
     }
 
     public function toQuery(): DeleteQueryInterface

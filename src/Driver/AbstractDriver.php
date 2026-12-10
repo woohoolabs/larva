@@ -30,27 +30,37 @@ abstract class AbstractDriver implements DriverInterface
 
     public function translateSelectQuery(SelectQueryInterface $query): TranslatedQuerySegment
     {
-        return $this->getSelectTranslator()->translateSelectQuery($query);
+        return $this
+            ->getSelectTranslator()
+            ->translateSelectQuery($query);
     }
 
     public function translateInsertQuery(InsertQueryInterface $query): TranslatedQuerySegment
     {
-        return $this->getInsertTranslator()->translateInsertQuery($query);
+        return $this
+            ->getInsertTranslator()
+            ->translateInsertQuery($query);
     }
 
     public function translateUpdateQuery(UpdateQueryInterface $query): TranslatedQuerySegment
     {
-        return $this->getUpdateTranslator()->translateUpdateQuery($query);
+        return $this
+            ->getUpdateTranslator()
+            ->translateUpdateQuery($query);
     }
 
     public function translateDeleteQuery(DeleteQueryInterface $query): TranslatedQuerySegment
     {
-        return $this->getDeleteTranslator()->translateDeleteQuery($query);
+        return $this
+            ->getDeleteTranslator()
+            ->translateDeleteQuery($query);
     }
 
     public function translateTruncateQuery(TruncateQueryInterface $query): TranslatedQuerySegment
     {
-        return $this->getTruncateTranslator()->translateTruncateQuery($query);
+        return $this
+            ->getTruncateTranslator()
+            ->translateTruncateQuery($query);
     }
 
     protected function getSelectTranslator(): SelectTranslatorInterface

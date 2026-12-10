@@ -42,7 +42,9 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 
     public function fetchAll(string $sql, array $params = []): array
     {
-        $statement = $this->getPdo()->prepare($sql);
+        $statement = $this
+            ->getPdo()
+            ->prepare($sql);
         $this->executePreparedStatement($statement, $sql, $params);
 
         return $statement->fetchAll();
@@ -50,7 +52,9 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 
     public function fetch(string $sql, array $params = []): iterable
     {
-        $statement = $this->getPdo()->prepare($sql);
+        $statement = $this
+            ->getPdo()
+            ->prepare($sql);
         $this->executePreparedStatement($statement, $sql, $params);
 
         while ($statement->nextRowset()) {
@@ -62,7 +66,9 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 
     public function fetchColumn(string $sql, array $params = []): mixed
     {
-        $statement = $this->getPdo()->prepare($sql);
+        $statement = $this
+            ->getPdo()
+            ->prepare($sql);
         $this->executePreparedStatement($statement, $sql, $params);
 
         return $statement->fetchColumn();
@@ -70,7 +76,9 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 
     public function execute(string $sql, array $params = []): bool
     {
-        $statement = $this->getPdo()->prepare($sql);
+        $statement = $this
+            ->getPdo()
+            ->prepare($sql);
 
         return $this->executePreparedStatement($statement, $sql, $params);
     }
@@ -81,7 +89,9 @@ abstract class AbstractPdoConnection implements ConnectionInterface
             "BEGIN",
             [],
             function (): bool {
-                return $this->getPdo()->beginTransaction();
+                return $this
+                    ->getPdo()
+                    ->beginTransaction();
             }
         );
     }
@@ -92,7 +102,9 @@ abstract class AbstractPdoConnection implements ConnectionInterface
             "COMMIT",
             [],
             function (): bool {
-                return $this->getPdo()->commit();
+                return $this
+                    ->getPdo()
+                    ->commit();
             }
         );
     }
@@ -103,14 +115,18 @@ abstract class AbstractPdoConnection implements ConnectionInterface
             "ROLLBACK",
             [],
             function (): bool {
-                return $this->getPdo()->rollBack();
+                return $this
+                    ->getPdo()
+                    ->rollBack();
             }
         );
     }
 
     public function getLastInsertedId(?string $name = null): string
     {
-        $id = $this->getPdo()->lastInsertId($name ?? "");
+        $id = $this
+            ->getPdo()
+            ->lastInsertId($name ?? "");
         if ($id === false) {
             throw new RuntimeException("Failed to get the last inserted ID.");
         }

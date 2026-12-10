@@ -269,33 +269,45 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
 
     public function fetchAll(ConnectionInterface $connection): array
     {
-        $query = $connection->getDriver()->translateSelectQuery($this);
+        $query = $connection
+            ->getDriver()
+            ->translateSelectQuery($this);
 
         return $connection->fetchAll($query->getSql(), $query->getParams());
     }
 
     public function fetch(ConnectionInterface $connection): iterable
     {
-        $query = $connection->getDriver()->translateSelectQuery($this);
+        $query = $connection
+            ->getDriver()
+            ->translateSelectQuery($this);
 
         return $connection->fetch($query->getSql(), $query->getParams());
     }
 
     public function fetchColumn(ConnectionInterface $connection): mixed
     {
-        $query = $connection->getDriver()->translateSelectQuery($this);
+        $query = $connection
+            ->getDriver()
+            ->translateSelectQuery($this);
 
         return $connection->fetchColumn($query->getSql(), $query->getParams());
     }
 
     public function getSql(ConnectionInterface $connection): string
     {
-        return $connection->getDriver()->translateSelectQuery($this)->getSql();
+        return $connection
+            ->getDriver()
+            ->translateSelectQuery($this)
+            ->getSql();
     }
 
     public function getParams(ConnectionInterface $connection): array
     {
-        return $connection->getDriver()->translateSelectQuery($this)->getParams();
+        return $connection
+            ->getDriver()
+            ->translateSelectQuery($this)
+            ->getParams();
     }
 
     public function toQuery(): SelectQueryInterface

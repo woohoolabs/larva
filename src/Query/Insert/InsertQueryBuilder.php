@@ -57,19 +57,27 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
 
     public function execute(ConnectionInterface $connection): bool
     {
-        $sql = $connection->getDriver()->translateInsertQuery($this);
+        $sql = $connection
+            ->getDriver()
+            ->translateInsertQuery($this);
 
         return $connection->execute($sql->getSql(), $sql->getParams());
     }
 
     public function getSql(ConnectionInterface $connection): string
     {
-        return $connection->getDriver()->translateInsertQuery($this)->getSql();
+        return $connection
+            ->getDriver()
+            ->translateInsertQuery($this)
+            ->getSql();
     }
 
     public function getParams(ConnectionInterface $connection): array
     {
-        return $connection->getDriver()->translateInsertQuery($this)->getParams();
+        return $connection
+            ->getDriver()
+            ->translateInsertQuery($this)
+            ->getParams();
     }
 
     public function toQuery(): InsertQueryInterface
