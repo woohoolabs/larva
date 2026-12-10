@@ -246,4 +246,60 @@ final class MySqlQueryTest extends TestCase
         self::assertStringContainsString("GROUP BY `i`.`order`,`tick``name`,YEAR(i.created_at)", $sql);
         self::assertStringContainsString("`i`.`order` DESC", $sql);
     }
+
+    public function testDuplicateKeyAssignmentsFollowTheSourceParameters(): void
+    {
+        $source = SelectQueryBuilder::create()
+            ->selectValue("new", "label")
+            ->selectColumn("id")
+            ->from("names")
+            ->where(
+                ConditionBuilder::create()
+                    ->columnToValue("id", ">", 5)
+            );
+        $insert = InsertQueryBuilder::create()
+            ->into("items")
+            ->columns(["label", "id"])
+            ->select($source)
+            ->onDuplicateKeyUpdate(["label" => "replacement", "flag" => null])
+            ->onDuplicateKeyUpdateExpression("count", "count + ?", [2]);
+        $result = (new MySqlDriver())->translateInsertQuery($insert->toQuery());
+
+        self::assertStringContainsString("SELECT ? AS `label`,`id`", $result->getSql());
+        self::assertStringEndsWith("ON DUPLICATE KEY UPDATE `label` = ?, `flag` = ?, `count` = count + ?", $result->getSql());
+        self::assertSame(["new", 5, "replacement", null, 2], $result->getParams());
+    }
+
+    public function testValuesRowAliasRequiresAValuesSource(): void
+    {
+        $insert = InsertQueryBuilder::create()
+            ->into("items")
+            ->columns(["id"])
+            ->valuesAlias("incoming")
+            ->select(
+                SelectQueryBuilder::create()
+                    ->selectValue(1)
+            );
+        $this->expectException(InvalidArgumentException::class);
+        (new MySqlDriver())->translateInsertQuery($insert->toQuery());
+    }
+
+    public function testEmptyDuplicateKeyAssignmentsAreRejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        InsertQueryBuilder::create()
+            ->onDuplicateKeyUpdate([]);
+    }
+
+    public function testProjectedValuesPreserveSelectAndAggregateDistinctModifiers(): void
+    {
+        $query = SelectQueryBuilder::create()
+            ->distinct()
+            ->selectValue("example")
+            ->selectCount("id", isDistinct: true);
+        $result = (new MySqlDriver())->translateSelectQuery($query->toQuery());
+
+        self::assertSame("SELECT DISTINCT ?,COUNT(DISTINCT `id`)", trim($result->getSql()));
+        self::assertSame(["example"], $result->getParams());
+    }
 }

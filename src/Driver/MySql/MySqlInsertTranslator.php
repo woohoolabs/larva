@@ -30,6 +30,7 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
                 $this->translateInto($query),
                 $this->translateValues($query),
                 $this->translateSelect($query),
+                $this->translateDuplicateKeyUpdates($query),
             ]
         );
     }
@@ -43,7 +44,7 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
         $columns = "";
 
         foreach ($query->getColumns() as $column) {
-            $columns .= "`$column`, ";
+            $columns .= MySqlIdentifier::quote($column) . ", ";
         }
         $columns = rtrim($columns, ", ");
 
@@ -58,7 +59,12 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
     private function translateValues(InsertQueryInterface $query): array
     {
         $rows = $query->getValues();
+        $alias = $query->getValuesAlias();
         if ($query->getSelect() !== null) {
+            if ($alias !== "") {
+                throw new InvalidArgumentException("A VALUES row alias cannot be used with INSERT ... SELECT.");
+            }
+
             if ($rows !== []) {
                 throw new InvalidArgumentException("INSERT cannot combine VALUES and SELECT.");
             }
@@ -81,6 +87,9 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
             }
         }
         $values = rtrim($values, ",");
+        if ($alias !== "") {
+            $values .= " AS " . MySqlIdentifier::quote($alias);
+        }
 
         return [
             $this->createTranslatedClause("VALUES", $values, $params),
@@ -101,5 +110,15 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
         return [
             $this->selectTranslator->translateSelectQuery($select),
         ];
+    }
+
+    /**
+     * @return TranslatedQuerySegment[]
+     */
+    private function translateDuplicateKeyUpdates(InsertQueryInterface $query): array
+    {
+        $updates = $query->getDuplicateKeyUpdates();
+
+        return $updates === [] ? [] : [MySqlAssignments::translate("ON DUPLICATE KEY UPDATE", $updates)];
     }
 }

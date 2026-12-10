@@ -14,6 +14,8 @@ interface SelectQueryBuilderInterface extends QueryBuilderInterface
 
     public function selectColumn(string $column, string $prefix = "", string $alias = ""): SelectQueryBuilderInterface;
 
+    public function selectValue(mixed $value, string $alias = ""): SelectQueryBuilderInterface;
+
     public function selectExpressions(array $expressions): SelectQueryBuilderInterface;
 
     public function selectExpression(string $expression, string $alias = ""): SelectQueryBuilderInterface;

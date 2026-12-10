@@ -104,20 +104,17 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
     {
         $distinct = $query->isDistinct() ? " DISTINCT" : "";
 
-        $selectExpressions = $this->getSelectExpressions($query);
-
-        if ($selectExpressions === []) {
-            return $this->createTranslatedClause("SELECT$distinct", "*");
-        }
-
-        return $this->createTranslatedClause("SELECT$distinct", implode(",", $selectExpressions));
-    }
-
-    private function getSelectExpressions(SelectQueryInterface $query): array
-    {
         $expressions = [];
+        $params = [];
 
         foreach ($query->getSelectExpressions() as $item) {
+            $alias = $item["alias"] !== "" ? " AS " . MySqlIdentifier::quote($item["alias"]) : "";
+            if ($item["type"] === "value") {
+                $expressions[] = "?" . $alias;
+                $params[] = $item["value"];
+                continue;
+            }
+
             $prefix = $item["prefix"] ? "`" . $item["prefix"] . "`." : "";
 
             if (($item["type"] === "column" || $item["type"] === "count") && $item["expression"] !== "*") {
@@ -126,11 +123,9 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
                 $expression = $item["expression"];
             }
 
-            $alias = $item["alias"] !== "" ? " AS `" . $item["alias"] . "`" : "";
-
             if ($item["type"] === "count") {
-                $distinct = $item["distinct"] ? "DISTINCT " : "";
-                $select = "COUNT($distinct$prefix$expression)$alias";
+                $countDistinct = $item["distinct"] ? "DISTINCT " : "";
+                $select = "COUNT($countDistinct$prefix$expression)$alias";
             } else {
                 $select = "$prefix$expression$alias";
             }
@@ -138,7 +133,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
             $expressions[] = $select;
         }
 
-        return $expressions;
+        return $this->createTranslatedClause("SELECT$distinct", $expressions === [] ? "*" : implode(",", $expressions), $params);
     }
 
     /**

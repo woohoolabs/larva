@@ -14,5 +14,9 @@ interface InsertQueryInterface
 
     public function getValues(): array;
 
+    public function getValuesAlias(): string;
+
+    public function getDuplicateKeyUpdates(): array;
+
     public function getSelect(): ?SelectQueryInterface;
 }

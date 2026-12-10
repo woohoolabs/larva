@@ -10,8 +10,6 @@ use WoohooLabs\Larva\Driver\TranslatedQuerySegment;
 use WoohooLabs\Larva\Driver\UpdateTranslatorInterface;
 use WoohooLabs\Larva\Query\Update\UpdateQueryInterface;
 
-use function array_key_last;
-
 class MySqlUpdateTranslator extends AbstractQueryTranslator implements UpdateTranslatorInterface
 {
     public function __construct(
@@ -53,19 +51,7 @@ class MySqlUpdateTranslator extends AbstractQueryTranslator implements UpdateTra
      */
     private function translateValues(UpdateQueryInterface $query): array
     {
-        $result = new TranslatedQuerySegment("SET");
-        $values = $query->getValues();
-        $lastKey = array_key_last($values);
-        foreach ($values as $key => $row) {
-            $column = $row["column"];
-            $isValue = $row["type"] === "value";
-            $expression = $isValue ? "?" : $row["value"];
-            $params = $isValue ? [$row["value"]] : $row["params"];
-            $comma = $key === $lastKey ? "" : ",";
-            $result->add("`$column` = $expression$comma", $params);
-        }
-
-        return [$result];
+        return [MySqlAssignments::translate("SET", $query->getValues())];
     }
 
     /**

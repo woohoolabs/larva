@@ -22,6 +22,7 @@ use function array_column;
 use function explode;
 use function getenv;
 use function iterator_to_array;
+use function version_compare;
 
 final class MySqlTest extends TestCase
 {
@@ -378,5 +379,86 @@ final class MySqlTest extends TestCase
             ->orderByAttribute("s.order", "DESC");
 
         self::assertSame([["order" => 2, "total" => 1], ["order" => 1, "total" => 2]], $query->fetchAll($this->connection));
+    }
+
+    public function testBulkUpsertUsesEachIncomingRowAndBindsUpdateValues(): void
+    {
+        $version = $this->connection->fetchColumn("SELECT VERSION()");
+        self::assertIsString($version);
+        if (version_compare($version, "8.0.19", "<")) {
+            self::markTestSkipped("VALUES row aliases require MySQL 8.0.19.");
+        }
+        $insert = InsertQueryBuilder::create()
+            ->into("items")
+            ->columns(["id", "label", "flag"])
+            ->multipleValues([[1, "changed", true], [2, "changed too", false], [4, "new", true]])
+            ->valuesAlias("incoming")
+            ->onDuplicateKeyUpdateExpression("label", "CONCAT(incoming.label, ?)", ["!"])
+            ->onDuplicateKeyUpdate(["flag" => null]);
+        self::assertTrue($insert->execute($this->connection));
+
+        self::assertSame([
+            ["id" => 1, "label" => "changed!", "flag" => null],
+            ["id" => 2, "label" => "changed too!", "flag" => null],
+            ["id" => 4, "label" => "new", "flag" => 1],
+        ], $this->connection->fetchAll("SELECT * FROM items WHERE id IN (1, 2, 4) ORDER BY id"));
+    }
+
+    #[DataProvider("prepareModes")]
+    public function testInsertSelectEnqueuesEachWebhookOnceForAnEnabledIntegration(bool $emulate): void
+    {
+        $connection = $this->connect(options: [PDO::ATTR_EMULATE_PREPARES => $emulate]);
+        $connection->execute("CREATE TEMPORARY TABLE integrations (id INT PRIMARY KEY, enabled BOOLEAN)");
+        $connection->execute("INSERT INTO integrations VALUES (1, TRUE), (2, FALSE)");
+        $connection->execute("CREATE TEMPORARY TABLE requests (id INT PRIMARY KEY, integration_id INT, webhook_key VARCHAR(16) UNIQUE)");
+        $enqueue = static function (int $id, int $integrationId, string $key) use ($connection): bool {
+            $source = SelectQueryBuilder::create()
+                ->selectValue($id)
+                ->selectColumn("id", "i")
+                ->selectValue($key)
+                ->from("integrations", "i")
+                ->where(
+                    ConditionBuilder::create()
+                        ->columnToValue("id", "=", $integrationId, "i")
+                        ->and()
+                        ->columnToValue("enabled", "=", true, "i")
+                );
+
+            return InsertQueryBuilder::create()
+                ->into("requests")
+                ->columns(["id", "integration_id", "webhook_key"])
+                ->select($source)
+                ->onDuplicateKeyUpdateExpression("webhook_key", "requests.webhook_key")
+                ->execute($connection);
+        };
+
+        self::assertTrue($enqueue(10, 1, "first"));
+        self::assertTrue($enqueue(11, 1, "first"));
+        self::assertTrue($enqueue(12, 2, "disabled"));
+        self::assertTrue($enqueue(13, 1, "second"));
+        self::assertSame([
+            ["id" => 10, "integration_id" => 1, "webhook_key" => "first"],
+            ["id" => 13, "integration_id" => 1, "webhook_key" => "second"],
+        ], $connection->fetchAll("SELECT * FROM requests ORDER BY id"));
+    }
+
+    public function testSingleRowUpsertCanUpdateBoundValuesWithoutAnAlias(): void
+    {
+        $insert = InsertQueryBuilder::create()
+            ->into("items")
+            ->columns(["id", "label", "flag"])
+            ->onDuplicateKeyUpdate(["label" => "updated", "flag" => false]);
+        self::assertTrue(
+            (clone $insert)
+                ->values([4, "initial", true])
+                ->execute($this->connection)
+        );
+        self::assertSame("initial", $this->connection->fetchColumn("SELECT label FROM items WHERE id = 4"));
+        self::assertTrue(
+            (clone $insert)
+                ->values([4, "ignored", true])
+                ->execute($this->connection)
+        );
+        self::assertSame([["label" => "updated", "flag" => 0]], $this->connection->fetchAll("SELECT label, flag FROM items WHERE id = 4"));
     }
 }

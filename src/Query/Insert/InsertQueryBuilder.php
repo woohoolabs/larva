@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Insert;
 
+use InvalidArgumentException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryInterface;
@@ -13,6 +14,8 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
     private string $into = "";
     private array $columns = [];
     private array $values = [];
+    private string $valuesAlias = "";
+    private array $duplicateKeyUpdates = [];
     private ?SelectQueryInterface $select = null;
 
     public static function create(): InsertQueryBuilderInterface
@@ -44,6 +47,33 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
     public function multipleValues(array $values): InsertQueryBuilderInterface
     {
         $this->values = $values;
+
+        return $this;
+    }
+
+    public function valuesAlias(string $alias): InsertQueryBuilderInterface
+    {
+        $this->valuesAlias = $alias;
+
+        return $this;
+    }
+
+    public function onDuplicateKeyUpdate(array $values): InsertQueryBuilderInterface
+    {
+        if ($values === []) {
+            throw new InvalidArgumentException("ON DUPLICATE KEY UPDATE requires at least one assignment.");
+        }
+
+        foreach ($values as $column => $value) {
+            $this->duplicateKeyUpdates[] = ["type" => "value", "column" => $column, "value" => $value];
+        }
+
+        return $this;
+    }
+
+    public function onDuplicateKeyUpdateExpression(string $column, string $expression, array $params = []): InsertQueryBuilderInterface
+    {
+        $this->duplicateKeyUpdates[] = ["type" => "raw", "column" => $column, "value" => $expression, "params" => $params];
 
         return $this;
     }
@@ -98,6 +128,16 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
     public function getValues(): array
     {
         return $this->values;
+    }
+
+    public function getValuesAlias(): string
+    {
+        return $this->valuesAlias;
+    }
+
+    public function getDuplicateKeyUpdates(): array
+    {
+        return $this->duplicateKeyUpdates;
     }
 
     public function getSelect(): ?SelectQueryInterface

@@ -2,6 +2,8 @@
 
 ADDED:
 
+- Support MySQL INSERT … ON DUPLICATE KEY UPDATE for VALUES and SELECT sources, including bound update values, SQL expressions and optional VALUES row aliases.
+- Add selectValue() for bound values in SELECT projections.
 - Test on PHP 8.4, 8.5 and 8.6 with PHPUnit 13.
 
 BC BREAKS:
@@ -20,6 +22,7 @@ BC BREAKS:
 - MySQL handles returned by `getPdo()` have the concrete class `Pdo\Mysql`. Use `instanceof PDO` if your code checks for a generic PDO handle.
 - String keys in raw parameter arrays are PDO placeholder names. Pass a list for positional placeholders and use distinct names for distinct bound values.
 - `groupBy()` and `groupByAttributes()` expect unquoted identifiers. Move SQL expressions to `groupByExpression()` and implement this method in custom select builders. Custom translators must handle expression entries in `getGroupBy()`.
+- Custom implementations of `SelectQueryBuilderInterface` must add `selectValue()`. Insert builders must add `valuesAlias()`, `onDuplicateKeyUpdate()` and `onDuplicateKeyUpdateExpression()`. Insert query implementations must expose `getValuesAlias()` and `getDuplicateKeyUpdates()`.
 
 CHANGED:
 

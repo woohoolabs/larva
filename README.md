@@ -81,6 +81,47 @@ UpdateQueryBuilder::create()
 Pass `null`, `true` or `false` to `is()` and `isNot()`. The strings `NULL`,
 `TRUE`, `FALSE` and `UNKNOWN` are also accepted, regardless of case.
 
+### Insert or update on a duplicate key
+
+`onDuplicateKeyUpdate()` binds the values of an associative array to the
+columns to update. With `onDuplicateKeyUpdateExpression()`, supply a SQL
+expression and its parameters. Both methods work with VALUES and INSERT … SELECT.
+
+```php
+$insert = InsertQueryBuilder::create()
+    ->into("items")
+    ->columns(["id", "label"])
+    ->multipleValues([[1, "one"], [2, "two"]])
+    ->valuesAlias("incoming")
+    ->onDuplicateKeyUpdateExpression("label", "incoming.label")
+    ->onDuplicateKeyUpdate(["needs_sync" => true]);
+
+$insert->execute($connection);
+```
+
+The optional VALUES row alias requires MySQL 8.0.19 or later. For INSERT … SELECT,
+refer to the source table's alias in the update expression. Use `selectValue()`
+for values supplied by the application. For example, with a unique index on
+`webhook_key`, this statement keeps the first queued request on redelivery.
+
+```php
+$source = SelectQueryBuilder::create()
+    ->selectColumn("id", "i")
+    ->selectValue($webhookKey)
+    ->from("integrations", "i")
+    ->where(
+        ConditionBuilder::create()
+            ->columnToValue("id", "=", $integrationId)
+    );
+
+InsertQueryBuilder::create()
+    ->into("requests")
+    ->columns(["integration_id", "webhook_key"])
+    ->select($source)
+    ->onDuplicateKeyUpdateExpression("webhook_key", "requests.webhook_key")
+    ->execute($connection);
+```
+
 ## Examples
 
 Have a look at the [examples directory](https://github.com/woohoolabs/larva/blob/master/examples/) for a really basic

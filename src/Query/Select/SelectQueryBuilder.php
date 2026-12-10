@@ -51,6 +51,13 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    public function selectValue(mixed $value, string $alias = ""): SelectQueryBuilderInterface
+    {
+        $this->select[] = ["type" => "value", "value" => $value, "alias" => $alias];
+
+        return $this;
+    }
+
     public function selectExpressions(array $expressions): SelectQueryBuilderInterface
     {
         foreach ($expressions as $expression) {
