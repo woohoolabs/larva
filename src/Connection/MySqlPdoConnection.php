@@ -10,6 +10,7 @@ use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
 
 use function implode;
 
+/** @extends AbstractPdoConnection<Mysql> */
 class MySqlPdoConnection extends AbstractPdoConnection
 {
     public function __construct(
@@ -27,7 +28,7 @@ class MySqlPdoConnection extends AbstractPdoConnection
         $dsn = "mysql:host=$host;dbname=$database;port=$port;charset=$charset";
         $options[Mysql::ATTR_INIT_COMMAND] = self::getInitCommand($charset, $collation, $modes);
 
-        parent::__construct($dsn, $username, $password, $options, $isLogging);
+        parent::__construct($dsn, $username, $password, $options, $isLogging, Mysql::class);
     }
 
     protected function createDriver(): DriverInterface

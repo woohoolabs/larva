@@ -19,21 +19,29 @@ use function json_encode;
 use const JSON_PRESERVE_ZERO_FRACTION;
 use const JSON_THROW_ON_ERROR;
 
+/**
+ * @template TPdo of PDO = PDO
+ */
 abstract class AbstractPdoConnection implements ConnectionInterface
 {
     protected array $settings;
+    /** @var TPdo|null */
     private ?PDO $pdo = null;
     private readonly DriverInterface $driver;
     private readonly Logger $logger;
 
     abstract protected function createDriver(): DriverInterface;
 
+    /**
+     * @param class-string<TPdo> $pdoClass
+     */
     public function __construct(
         string $dsn,
         string $username,
         string $password,
         array $options,
-        bool $isLogging
+        bool $isLogging,
+        private readonly string $pdoClass = PDO::class
     ) {
         $this->settings = [
             "dsn" => $dsn,
@@ -142,10 +150,11 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $this->logger->getLog();
     }
 
+    /** @return TPdo */
     public function getPdo(): PDO
     {
         if ($this->pdo === null) {
-            $this->pdo = new PDO(
+            $this->pdo = $this->pdoClass::connect(
                 $this->settings["dsn"],
                 $this->settings["username"],
                 $this->settings["password"],

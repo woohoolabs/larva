@@ -17,9 +17,11 @@ BC BREAKS:
 - An insert with no source or with both VALUES and SELECT throws `InvalidArgumentException` during translation.
 - Adding a condition to a cloned builder no longer changes its source. Apply shared predicates before cloning.
 - UPDATE requires an explicit WHERE condition. A missing or empty condition raises `InvalidArgumentException` during translation. To update every row, use an explicit `1 = 1` predicate.
+- MySQL handles returned by `getPdo()` have the concrete class `Pdo\Mysql`. Use `instanceof PDO` if your code checks for a generic PDO handle.
 
 CHANGED:
 
+- Return a driver-specific `Pdo\Mysql` handle from `MySqlPdoConnection::getPdo()`.
 - Use readonly properties for constructor dependencies.
 - Update MySQL string interpolation and use the driver-specific PDO constant.
 

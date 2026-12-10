@@ -325,4 +325,11 @@ final class MySqlTest extends TestCase
         self::assertTrue($query->execute($this->connection));
         self::assertSame("new label", $this->connection->fetchColumn("SELECT label FROM items WHERE id = 11 AND flag"));
     }
+
+    public function testExposesTheSameDriverSpecificPdoHandle(): void
+    {
+        $pdo = $this->connection->getPdo();
+        self::assertSame(0, $pdo->getWarningCount());
+        self::assertSame($pdo, $this->connection->getPdo());
+    }
 }
