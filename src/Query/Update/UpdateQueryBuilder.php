@@ -9,9 +9,14 @@ use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
 use WoohooLabs\Larva\Query\Condition\ConditionsInterface;
 
+/**
+ * @phpstan-import-type Assignment from UpdateQueryInterface
+ */
 class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInterface
 {
+    /** @var array{}|array{table: string, alias: string} */
     private array $table = [];
+    /** @var list<Assignment> */
     private array $values = [];
     private ?ConditionsInterface $where = null;
 
@@ -44,7 +49,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
     public function setValues(array $values): UpdateQueryBuilderInterface
     {
         foreach ($values as $column => $value) {
-            $this->setValue($column, $value);
+            $this->setValue((string) $column, $value);
         }
 
         return $this;
@@ -66,7 +71,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
     {
         foreach ($values as $column => $value) {
             // These assignments are consecutive in SET and share one ordered list of parameters.
-            $this->setRawValue($column, $value, $params);
+            $this->setRawValue((string) $column, $value, $params);
             $params = [];
         }
 

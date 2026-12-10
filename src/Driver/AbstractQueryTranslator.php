@@ -6,6 +6,7 @@ namespace WoohooLabs\Larva\Driver;
 
 abstract class AbstractQueryTranslator
 {
+    /** @param array<array<TranslatedQuerySegment>> $clauses */
     protected function compileTranslatedClauses(array $clauses): TranslatedQuerySegment
     {
         $query = new TranslatedQuerySegment();
@@ -24,6 +25,7 @@ abstract class AbstractQueryTranslator
         return $query;
     }
 
+    /** @param array<mixed> $params */
     protected function createTranslatedClause(string $name = "", string $sql = "", array $params = []): TranslatedQuerySegment
     {
         return new TranslatedQuerySegment($name . " " . $sql, $params);

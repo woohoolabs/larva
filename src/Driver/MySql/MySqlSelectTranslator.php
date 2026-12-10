@@ -18,6 +18,9 @@ use function implode;
 use function is_string;
 use function strtoupper;
 
+/**
+ * @phpstan-import-type ConditionMap from ConditionsInterface
+ */
 class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTranslatorInterface
 {
     public function translateSelectQuery(SelectQueryInterface $query): TranslatedQuerySegment
@@ -115,7 +118,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
                 continue;
             }
 
-            $prefix = $item["prefix"] ? "`" . $item["prefix"] . "`." : "";
+            $prefix = $item["prefix"] !== "" ? "`" . $item["prefix"] . "`." : "";
 
             if (($item["type"] === "column" || $item["type"] === "count") && $item["expression"] !== "*") {
                 $expression = "`" . $item["expression"] . "`";
@@ -268,7 +271,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
                 $expression = $orderBy["expression"];
             }
 
-            $direction = $orderBy["direction"] ? " " . $orderBy["direction"] : "";
+            $direction = $orderBy["direction"] !== "" ? " " . $orderBy["direction"] : "";
 
             $querySegment->add("{$expression}{$direction}");
 
@@ -339,9 +342,10 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         ];
     }
 
+    /** @param ConditionMap['column-value'] $condition */
     private function translateColumnToValueCondition(TranslatedQuerySegment $querySegment, array $condition): void
     {
-        $prefix = $condition["prefix"] ? "`" . $condition["prefix"] . "`." : "";
+        $prefix = $condition["prefix"] !== "" ? "`" . $condition["prefix"] . "`." : "";
         $column = $condition["column"];
         $operator = $condition["operator"];
         $value = $condition["value"];
@@ -349,20 +353,22 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $querySegment->add("$prefix`$column` $operator ?", [$value]);
     }
 
+    /** @param ConditionMap['column-column'] $condition */
     private function translateColumnToColumnCondition(TranslatedQuerySegment $querySegment, array $condition): void
     {
-        $prefix1 = $condition["prefix1"] ? "`" . $condition["prefix1"] . "`." : "";
+        $prefix1 = $condition["prefix1"] !== "" ? "`" . $condition["prefix1"] . "`." : "";
         $column1 = $condition["column1"];
         $operator = $condition["operator"];
-        $prefix2 = $condition["prefix2"] ? "`" . $condition["prefix2"] . "`." : "";
+        $prefix2 = $condition["prefix2"] !== "" ? "`" . $condition["prefix2"] . "`." : "";
         $column2 = $condition["column2"];
 
         $querySegment->add("$prefix1`$column1` $operator $prefix2`$column2`");
     }
 
+    /** @param ConditionMap['column-expression'] $condition */
     private function translateColumnToExpressionCondition(TranslatedQuerySegment $querySegment, array $condition): void
     {
-        $prefix = $condition["prefix"] ? "`" . $condition["prefix"] . "`." : "";
+        $prefix = $condition["prefix"] !== "" ? "`" . $condition["prefix"] . "`." : "";
         $column = $condition["column"];
         $operator = $condition["operator"];
         $expression = $condition["expression"];
@@ -370,6 +376,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $querySegment->add("$prefix`$column` $operator $expression", $condition["params"]);
     }
 
+    /** @param ConditionMap['expression-expression'] $condition */
     private function translateExpressionToExpressionCondition(TranslatedQuerySegment $querySegment, array $condition): void
     {
         $expression1 = $condition["expression1"];
@@ -379,9 +386,10 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $querySegment->add("$expression1 $operator $expression2", $condition["params"]);
     }
 
+    /** @param ConditionMap['is'] $condition */
     private function translateIsCondition(TranslatedQuerySegment $querySegment, array $condition): void
     {
-        $prefix = $condition["prefix"] ? "`" . $condition["prefix"] . "`." : "";
+        $prefix = $condition["prefix"] !== "" ? "`" . $condition["prefix"] . "`." : "";
         $column = $condition["column"];
         $negation = $condition["not"] ? " NOT" : "";
         $input = $condition["value"];
@@ -396,9 +404,10 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $querySegment->add("$prefix`$column` IS$negation $value");
     }
 
+    /** @param ConditionMap['in-values'] $condition */
     private function translateInValues(TranslatedQuerySegment $querySegment, array $condition): void
     {
-        $prefix = $condition["prefix"] ? "`" . $condition["prefix"] . "`." : "";
+        $prefix = $condition["prefix"] !== "" ? "`" . $condition["prefix"] . "`." : "";
         $column = $condition["column"];
         $negation = $condition["not"] ? "NOT " : "";
         $values = $condition["values"];
@@ -416,9 +425,10 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $querySegment->add("$prefix`$column` {$negation}IN ($valuePattern)", array_values($values));
     }
 
+    /** @param ConditionMap['in-subselect'] $condition */
     private function translateInSubselect(TranslatedQuerySegment $querySegment, array $condition): void
     {
-        $prefix = $condition["prefix"] ? "`" . $condition["prefix"] . "`." : "";
+        $prefix = $condition["prefix"] !== "" ? "`" . $condition["prefix"] . "`." : "";
         $column = $condition["column"];
         $negation = $condition["not"] ? "NOT " : "";
 
@@ -428,6 +438,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $querySegment->add("$prefix`$column` {$negation}IN ($subselectSql)", $subselect->getParams());
     }
 
+    /** @param ConditionMap['exists'] $condition */
     private function translateExists(TranslatedQuerySegment $querySegment, array $condition): void
     {
         $negation = $condition["not"] ? "NOT " : "";
@@ -438,9 +449,10 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $querySegment->add("{$negation}EXISTS ($subselectSql)", $subselect->getParams());
     }
 
+    /** @param ConditionMap['quantification'] $condition */
     private function translateQuantification(TranslatedQuerySegment $querySegment, array $condition): void
     {
-        $prefix = $condition["prefix"] ? "`" . $condition["prefix"] . "`." : "";
+        $prefix = $condition["prefix"] !== "" ? "`" . $condition["prefix"] . "`." : "";
         $column = $condition["column"];
         $operator = $condition["operator"];
         $mode = $condition["mode"];
@@ -451,11 +463,13 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $querySegment->add("$prefix`$column` $operator $mode ($subselectSql)", $subselect->getParams());
     }
 
+    /** @param ConditionMap['raw'] $condition */
     private function translateRawCondition(TranslatedQuerySegment $querySegment, array $condition): void
     {
         $querySegment->add($condition["condition"], $condition["params"]);
     }
 
+    /** @param ConditionMap['nested'] $condition */
     private function translateNestedCondition(TranslatedQuerySegment $querySegment, array $condition): void
     {
         $nestedSegment = $this->translateConditions($condition["condition"]);
@@ -463,6 +477,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $querySegment->add("(" . $nestedSegment->getSql() . ")", $nestedSegment->getParams());
     }
 
+    /** @param ConditionMap['operator'] $operator */
     private function translateOperator(TranslatedQuerySegment $querySegment, array $operator): void
     {
         $querySegment->add(" " . $operator["operator"] . " ");

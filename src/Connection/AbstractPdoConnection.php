@@ -24,6 +24,7 @@ use const JSON_THROW_ON_ERROR;
  */
 abstract class AbstractPdoConnection implements ConnectionInterface
 {
+    /** @var array{dsn: string, username: string, password: string, options: array<int, mixed>} */
     protected array $settings;
     /** @var TPdo|null */
     private ?PDO $pdo = null;
@@ -34,6 +35,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 
     /**
      * @param class-string<TPdo> $pdoClass
+     * @param array<int, mixed> $options
      */
     public function __construct(
         string $dsn,
@@ -165,6 +167,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $this->pdo;
     }
 
+    /** @return array<int, int|bool> */
     private function getDefaultAttributes(): array
     {
         return [
@@ -177,6 +180,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         ];
     }
 
+    /** @param array<mixed> $params */
     private function query(string $sql, array $params): PDOStatement
     {
         $statement = $this
@@ -189,6 +193,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $statement;
     }
 
+    /** @param array<mixed> $params */
     private function executePreparedStatement(PDOStatement $statement, string $sql, array $params): bool
     {
         foreach ($params as $key => $value) {
@@ -224,6 +229,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 
     /**
      * @param Closure(): bool $query
+     * @param array<mixed> $params
      */
     private function executeSql(string $sql, array $params, Closure $query): bool
     {

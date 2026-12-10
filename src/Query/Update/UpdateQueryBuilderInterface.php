@@ -13,10 +13,16 @@ interface UpdateQueryBuilderInterface extends DmlCommandBuilderInterface
 
     public function setValue(string $column, mixed $value): UpdateQueryBuilderInterface;
 
+    /** @param array<string, mixed> $values */
     public function setValues(array $values): UpdateQueryBuilderInterface;
 
+    /** @param array<mixed> $params */
     public function setRawValue(string $column, string $value, array $params = []): UpdateQueryBuilderInterface;
 
+    /**
+     * @param array<mixed> $params
+     * @param array<string, string> $values
+     */
     public function setRawValues(array $values, array $params = []): UpdateQueryBuilderInterface;
 
     public function where(ConditionBuilderInterface $where): UpdateQueryBuilderInterface;

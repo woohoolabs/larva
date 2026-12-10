@@ -40,6 +40,23 @@ final class MySqlQueryTest extends TestCase
         self::assertSame([5, 10], $result->getParams());
     }
 
+    public function testNotInSubselectKeepsTheColumnPrefix(): void
+    {
+        $inner = SelectQueryBuilder::create()
+            ->selectColumn("id")
+            ->from("archived");
+        $query = SelectQueryBuilder::create()
+            ->from("items", "i")
+            ->where(
+                (new ConditionBuilder())
+                    ->notInSubselect("id", $inner, "i")
+            );
+
+        $sql = (new MySqlDriver())->translateSelectQuery($query->toQuery())->getSql();
+
+        self::assertStringContainsString("`i`.`id` NOT IN (", $sql);
+    }
+
     public function testOuterJoinKeywords(): void
     {
         $query = SelectQueryBuilder::create()

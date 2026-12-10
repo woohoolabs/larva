@@ -23,6 +23,7 @@ interface ConditionBuilderInterface
         string $column2Prefix = ""
     ): ConditionBuilderInterface;
 
+    /** @param array<mixed> $params */
     public function columnToExpression(
         string $column,
         string $operator,
@@ -31,6 +32,7 @@ interface ConditionBuilderInterface
         string $columnPrefix = ""
     ): ConditionBuilderInterface;
 
+    /** @param array<mixed> $params */
     public function expressionToExpression(
         string $expression1,
         string $operator,
@@ -42,8 +44,10 @@ interface ConditionBuilderInterface
 
     public function isNot(string $column, mixed $value, string $columnPrefix = ""): ConditionBuilderInterface;
 
+    /** @param array<mixed> $values */
     public function inValues(string $column, array $values, string $columnPrefix = ""): ConditionBuilderInterface;
 
+    /** @param array<mixed> $value */
     public function notInValues(string $column, array $value, string $columnPrefix = ""): ConditionBuilderInterface;
 
     public function inSubselect(string $column, SelectQueryBuilderInterface $subselect): ConditionBuilderInterface;
@@ -75,6 +79,7 @@ interface ConditionBuilderInterface
         string $columnPrefix = ""
     ): ConditionBuilderInterface;
 
+    /** @param array<mixed> $params */
     public function raw(string $condition, array $params = []): ConditionBuilderInterface;
 
     public function nested(ConditionBuilderInterface $condition): ConditionBuilderInterface;

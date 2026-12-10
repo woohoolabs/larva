@@ -12,6 +12,13 @@ use function is_array;
 use function is_string;
 use function random_int;
 
+/**
+ * @phpstan-type ConnectionConfig array{
+ *     driver?: string, master?: mixed, slaves?: mixed, host?: string, port?: int, database?: string,
+ *     user?: string, password?: string, charset?: string, collation?: string, modes?: array<string>|null,
+ *     options?: array<int, mixed>, log?: bool
+ * }
+ */
 class ConnectionFactory
 {
     public static function createFromFile(string $path): ConnectionFactory
@@ -21,11 +28,13 @@ class ConnectionFactory
         return new ConnectionFactory($config);
     }
 
+    /** @param array<string, ConnectionConfig> $config */
     public static function createFromArray(array $config): ConnectionFactory
     {
         return new ConnectionFactory($config);
     }
 
+    /** @param array<string, ConnectionConfig> $config */
     public function __construct(
         private readonly array $config
     ) {
@@ -82,12 +91,7 @@ class ConnectionFactory
         );
     }
 
-    /**
-     * @param array{
-     *     host?: string, port?: int, database?: string, user?: string, password?: string,
-     *     charset?: string, collation?: string, modes?: string[]|null, options?: array<int, mixed>, log?: bool
-     * } $connection
-     */
+    /** @param ConnectionConfig $connection */
     private function createMySqlConnectionFromArray(array $connection): MySqlPdoConnection
     {
         return new MySqlPdoConnection(

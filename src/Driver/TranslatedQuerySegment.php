@@ -13,8 +13,10 @@ use function ltrim;
 
 class TranslatedQuerySegment
 {
+    /** @var array<mixed> */
     private array $params = [];
 
+    /** @param array<mixed> $params */
     public function __construct(
         private string $sql = "",
         array $params = []
@@ -22,6 +24,7 @@ class TranslatedQuerySegment
         $this->addParams($params);
     }
 
+    /** @param array<mixed> $params */
     public function add(string $sql, array $params = []): void
     {
         $this->sql .= " " . $sql;
@@ -33,11 +36,13 @@ class TranslatedQuerySegment
         return $this->sql;
     }
 
+    /** @return array<mixed> */
     public function getParams(): array
     {
         return $this->params;
     }
 
+    /** @param array<mixed> $params */
     private function addParams(array $params): void
     {
         foreach ($params as $key => $param) {

@@ -8,8 +8,12 @@ use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 
 use function count;
 
+/**
+ * @phpstan-import-type ConditionMap from ConditionsInterface
+ */
 class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
 {
+    /** @var list<value-of<ConditionMap>> */
     private array $conditions = [];
 
     public static function create(): ConditionBuilderInterface
@@ -164,6 +168,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
     ): ConditionBuilderInterface {
         $this->conditions[] = [
             "type" => "in-subselect",
+            "prefix" => $columnPrefix,
             "column" => $column,
             "subselect" => $subselect->toQuery(),
             "not" => true,

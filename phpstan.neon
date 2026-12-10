@@ -16,7 +16,6 @@ parameters:
         check:
             throwTypeCovariance: true
     ignoreErrors:
-        - identifier: missingType.iterableValue
         - '#^Method .*\\MySqlDriver::getSelectTranslator\(\) should return .*\\MySqlSelectTranslator but returns .*\\SelectTranslatorInterface\.$#'
 
 includes:

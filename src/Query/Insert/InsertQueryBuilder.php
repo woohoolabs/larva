@@ -8,13 +8,20 @@ use InvalidArgumentException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryInterface;
+use WoohooLabs\Larva\Query\Update\UpdateQueryInterface;
 
+/**
+ * @phpstan-import-type Assignment from UpdateQueryInterface
+ */
 class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInterface
 {
     private string $into = "";
+    /** @var array<string> */
     private array $columns = [];
+    /** @var array<array<mixed>> */
     private array $values = [];
     private string $valuesAlias = "";
+    /** @var list<Assignment> */
     private array $duplicateKeyUpdates = [];
     private ?SelectQueryInterface $select = null;
 
@@ -65,7 +72,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         }
 
         foreach ($values as $column => $value) {
-            $this->duplicateKeyUpdates[] = ["type" => "value", "column" => $column, "value" => $value];
+            $this->duplicateKeyUpdates[] = ["type" => "value", "column" => (string) $column, "value" => $value];
         }
 
         return $this;

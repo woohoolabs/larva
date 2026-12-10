@@ -11,10 +11,13 @@ interface InsertQueryBuilderInterface extends DmlCommandBuilderInterface
 {
     public function into(string $table): InsertQueryBuilderInterface;
 
+    /** @param array<string> $columns */
     public function columns(array $columns): InsertQueryBuilderInterface;
 
+    /** @param array<mixed> $values */
     public function values(array $values): InsertQueryBuilderInterface;
 
+    /** @param array<array<mixed>> $values */
     public function multipleValues(array $values): InsertQueryBuilderInterface;
 
     public function valuesAlias(string $alias): InsertQueryBuilderInterface;
@@ -24,6 +27,7 @@ interface InsertQueryBuilderInterface extends DmlCommandBuilderInterface
      */
     public function onDuplicateKeyUpdate(array $values): InsertQueryBuilderInterface;
 
+    /** @param array<mixed> $params */
     public function onDuplicateKeyUpdateExpression(string $column, string $expression, array $params = []): InsertQueryBuilderInterface;
 
     public function select(SelectQueryBuilderInterface $select): InsertQueryBuilderInterface;

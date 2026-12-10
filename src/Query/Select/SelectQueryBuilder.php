@@ -9,20 +9,35 @@ use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
 use WoohooLabs\Larva\Query\Condition\ConditionsInterface;
 
+/**
+ * @phpstan-import-type SelectExpression from SelectQueryInterface
+ * @phpstan-import-type FromClause from SelectQueryInterface
+ * @phpstan-import-type JoinClause from SelectQueryInterface
+ * @phpstan-import-type OrderByClause from SelectQueryInterface
+ * @phpstan-import-type LockClause from SelectQueryInterface
+ */
 class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInterface
 {
     private bool $distinct = false;
+    /** @var list<SelectExpression> */
     private array $select = [];
+    /** @var FromClause */
     private array $from = [];
+    /** @var array{} */
     private array $aggregate = [];
+    /** @var list<JoinClause> */
     private array $join = [];
     private ?ConditionsInterface $where = null;
+    /** @var list<string|array{expression: string}> */
     private array $groupBy = [];
     private ?ConditionsInterface $having = null;
+    /** @var list<OrderByClause> */
     private array $orderBy = [];
     private ?int $limit = null;
     private ?int $offset = null;
+    /** @var list<array{query: SelectQueryInterface, distinct: bool}> */
     private array $unions = [];
+    /** @var LockClause */
     private array $lock = [];
 
     public static function create(): SelectQueryBuilderInterface
@@ -340,6 +355,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this->from;
     }
 
+    /** @return array{} */
     public function getAggregate(): array
     {
         return $this->aggregate;

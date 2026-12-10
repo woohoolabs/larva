@@ -7,8 +7,12 @@ namespace WoohooLabs\Larva\Connection;
 use function date;
 use function microtime;
 
+/**
+ * @phpstan-import-type QueryLogEntry from ConnectionInterface
+ */
 class Logger
 {
+    /** @var list<QueryLogEntry> */
     private array $log = [];
 
     public function __construct(
@@ -25,6 +29,7 @@ class Logger
         return microtime(true);
     }
 
+    /** @param array<mixed> $params */
     public function log(string $sql, bool $result, array $params = [], ?float $started = null, ?float $ended = null): void
     {
         if ($this->isEnabled === false) {
@@ -40,6 +45,7 @@ class Logger
         ];
     }
 
+    /** @return list<QueryLogEntry> */
     public function getLog(): array
     {
         return $this->log;

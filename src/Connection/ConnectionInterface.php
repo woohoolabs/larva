@@ -6,14 +6,27 @@ namespace WoohooLabs\Larva\Connection;
 
 use WoohooLabs\Larva\Driver\DriverInterface;
 
+/**
+ * @phpstan-type QueryLogEntry array{time: string, duration: float|null, result: bool, sql: string, params: array<mixed>}
+ */
 interface ConnectionInterface
 {
+    /**
+     * @param array<mixed> $params
+     * @return array<mixed>
+     */
     public function fetchAll(string $sql, array $params = []): array;
 
+    /**
+     * @param array<mixed> $params
+     * @return iterable<mixed>
+     */
     public function fetch(string $sql, array $params = []): iterable;
 
+    /** @param array<mixed> $params */
     public function fetchColumn(string $sql, array $params = []): mixed;
 
+    /** @param array<mixed> $params */
     public function execute(string $sql, array $params = []): bool;
 
     public function beginTransaction(): bool;
@@ -26,5 +39,6 @@ interface ConnectionInterface
 
     public function getDriver(): DriverInterface;
 
+    /** @return list<QueryLogEntry> */
     public function getLog(): array;
 }

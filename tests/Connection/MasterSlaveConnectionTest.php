@@ -14,14 +14,17 @@ final class MasterSlaveConnectionTest extends TestCase
     {
         $writer = self::createStub(ConnectionInterface::class);
         $reader = self::createStub(ConnectionInterface::class);
+        $entry = ["time" => "2026-01-01 00:00:00", "duration" => null, "result" => true, "params" => []];
+        $write = ["sql" => "INSERT"] + $entry;
+        $read = ["sql" => "SELECT"] + $entry;
         $writer
             ->method("getLog")
-            ->willReturn([["sql" => "INSERT"]]);
+            ->willReturn([$write]);
         $reader
             ->method("getLog")
-            ->willReturn([["sql" => "SELECT"]]);
+            ->willReturn([$read]);
 
-        self::assertSame([["sql" => "INSERT"], ["sql" => "SELECT"]], (new MasterSlaveConnection($writer, $reader))->getLog());
+        self::assertSame([$write, $read], (new MasterSlaveConnection($writer, $reader))->getLog());
     }
 
     public function testOnlySuccessfulTransactionBoundariesChangeReadRouting(): void

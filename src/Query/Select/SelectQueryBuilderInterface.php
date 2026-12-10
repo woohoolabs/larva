@@ -10,12 +10,14 @@ use WoohooLabs\Larva\Query\QueryBuilderInterface;
 
 interface SelectQueryBuilderInterface extends QueryBuilderInterface
 {
+    /** @param array<string> $columns */
     public function selectColumns(array $columns, string $prefix = ""): SelectQueryBuilderInterface;
 
     public function selectColumn(string $column, string $prefix = "", string $alias = ""): SelectQueryBuilderInterface;
 
     public function selectValue(mixed $value, string $alias = ""): SelectQueryBuilderInterface;
 
+    /** @param array<string> $expressions */
     public function selectExpressions(array $expressions): SelectQueryBuilderInterface;
 
     public function selectExpression(string $expression, string $alias = ""): SelectQueryBuilderInterface;
@@ -47,6 +49,7 @@ interface SelectQueryBuilderInterface extends QueryBuilderInterface
 
     public function groupBy(string $attribute): SelectQueryBuilderInterface;
 
+    /** @param array<string> $attributes */
     public function groupByAttributes(array $attributes): SelectQueryBuilderInterface;
 
     public function groupByExpression(string $expression): SelectQueryBuilderInterface;
@@ -71,8 +74,10 @@ interface SelectQueryBuilderInterface extends QueryBuilderInterface
 
     public function offset(?int $offset): SelectQueryBuilderInterface;
 
+    /** @return array<mixed> */
     public function fetchAll(ConnectionInterface $connection): array;
 
+    /** @return iterable<mixed> */
     public function fetch(ConnectionInterface $connection): iterable;
 
     public function fetchColumn(ConnectionInterface $connection): mixed;

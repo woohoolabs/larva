@@ -6,29 +6,47 @@ namespace WoohooLabs\Larva\Query\Select;
 
 use WoohooLabs\Larva\Query\Condition\ConditionsInterface;
 
+/**
+ * @phpstan-type SelectExpression (
+ *     array{type: 'column'|'expression', prefix: string, expression: string, alias: string}
+ *     |array{type: 'count', prefix: string, expression: string, alias: string, distinct: bool}
+ *     |array{type: 'value', alias: string, value: mixed}
+ * )
+ * @phpstan-type FromClause array{}|array{type: 'table', table: string, alias: string}|array{type: 'subquery', table: SelectQueryInterface, alias: string}
+ * @phpstan-type JoinClause array{type: string, table: string, alias: string}|array{type: 'on', on: ConditionsInterface}
+ * @phpstan-type OrderByClause array{type: 'attribute', attribute: string, direction: string}|array{type: 'expression', expression: string, direction: string}
+ * @phpstan-type LockClause array{}|array{type: 'share'|'update'}|array{type: 'custom', mode: string}
+ */
 interface SelectQueryInterface
 {
+    /** @return list<SelectExpression> */
     public function getSelectExpressions(): array;
 
     public function isDistinct(): bool;
 
+    /** @return FromClause */
     public function getFrom(): array;
 
+    /** @return list<JoinClause> */
     public function getJoins(): array;
 
     public function getWhere(): ?ConditionsInterface;
 
+    /** @return list<string|array{expression: string}> */
     public function getGroupBy(): array;
 
     public function getHaving(): ?ConditionsInterface;
 
+    /** @return list<OrderByClause> */
     public function getOrderBy(): array;
 
+    /** @return LockClause */
     public function getLock(): array;
 
     public function getLimit(): ?int;
 
     public function getOffset(): ?int;
 
+    /** @return list<array{query: SelectQueryInterface, distinct: bool}> */
     public function getUnions(): array;
 }

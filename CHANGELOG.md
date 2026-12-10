@@ -1,3 +1,9 @@
+## Unreleased
+
+FIXED:
+
+- Preserve the column prefix in a `NOT IN` subquery condition.
+
 ## 0.8.0 - 2026-12-10
 
 ADDED:

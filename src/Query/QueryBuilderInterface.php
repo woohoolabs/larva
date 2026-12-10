@@ -10,5 +10,6 @@ interface QueryBuilderInterface
 {
     public function getSql(ConnectionInterface $connection): string;
 
+    /** @return array<mixed> */
     public function getParams(ConnectionInterface $connection): array;
 }

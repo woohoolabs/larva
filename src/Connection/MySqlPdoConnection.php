@@ -13,6 +13,10 @@ use function implode;
 /** @extends AbstractPdoConnection<Mysql> */
 class MySqlPdoConnection extends AbstractPdoConnection
 {
+    /**
+     * @param array<string>|null $modes
+     * @param array<int, mixed> $options
+     */
     public function __construct(
         string $host,
         int $port,
@@ -36,6 +40,7 @@ class MySqlPdoConnection extends AbstractPdoConnection
         return new MySqlDriver();
     }
 
+    /** @param array<string>|null $modes */
     private static function getInitCommand(string $charset, string $collation, ?array $modes): string
     {
         $modes ??= [

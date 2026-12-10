@@ -35,6 +35,10 @@ final class MySqlTest extends TestCase
         $this->connection->execute("INSERT INTO items VALUES (1, 'one', TRUE), (2, 'two', FALSE), (3, 'three', NULL)");
     }
 
+    /**
+     * @param array<string>|null $modes
+     * @param array<int, mixed> $options
+     */
     private function connect(?array $modes = null, array $options = []): MySqlPdoConnection
     {
         $host = getenv("MYSQL_TEST_HOST");
@@ -90,8 +94,8 @@ final class MySqlTest extends TestCase
         self::assertSame("reader", $split->fetchColumn("SELECT @side"));
         self::assertTrue($split->beginTransaction());
         self::assertSame("writer", $split->fetchColumn("SELECT @side"));
-        self::assertSame("writer", $split->fetchAll("SELECT @side AS side")[0]["side"]);
-        self::assertSame("writer", iterator_to_array($split->fetch("SELECT @side AS side"))[0]["side"]);
+        self::assertSame([["side" => "writer"]], $split->fetchAll("SELECT @side AS side"));
+        self::assertSame([["side" => "writer"]], iterator_to_array($split->fetch("SELECT @side AS side")));
         self::assertTrue($split->commit());
         self::assertSame("reader", $split->fetchColumn("SELECT @side"));
 
