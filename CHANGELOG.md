@@ -11,6 +11,7 @@ BC BREAKS:
 - In silent PDO mode, failed reads throw `RuntimeException`. Empty results still use the normal fetch return values.
 - Bind finite floats. Passing `INF`, `-INF` or `NAN` as a query parameter raises `JsonException`.
 - Transaction reads use the writer connection until commit or rollback succeeds. Queries that depend on replica-specific session state must run outside that transaction.
+- An explicit `modes` list replaces every default MySQL SQL mode. Omit it or pass `null` to use Larva’s defaults. Pass `[]` to disable all session SQL modes.
 
 CHANGED:
 

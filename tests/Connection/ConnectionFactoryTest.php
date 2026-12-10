@@ -229,6 +229,6 @@ class ConnectionFactoryTest extends TestCase
 
         $connection = $factory->createConnection("connection");
 
-        $this->assertInstanceOf(MySqlPdoConnection::class, $connection);
+        self::assertEquals(new MySqlPdoConnection("", 3306, "", "", ""), $connection);
     }
 }

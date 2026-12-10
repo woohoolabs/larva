@@ -43,6 +43,10 @@ or clone the repository if you need them.
 
 ## Basic Usage
 
+Omit `modes` from the MySQL connection settings, or pass `null`, to use Larva’s
+default SQL modes. An explicit list replaces the defaults for that connection.
+For example, `["ANSI_QUOTES"]` enables only that mode and `[]` disables all modes.
+
 ## Advanced Usage
 
 ## Examples

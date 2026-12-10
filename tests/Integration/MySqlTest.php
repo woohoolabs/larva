@@ -12,12 +12,13 @@ use RuntimeException;
 use WoohooLabs\Larva\Connection\MasterSlaveConnection;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 
+use function explode;
 use function getenv;
 use function iterator_to_array;
 
 final class MySqlTest extends TestCase
 {
-    private function connect(array $modes = [], array $options = []): MySqlPdoConnection
+    private function connect(?array $modes = null, array $options = []): MySqlPdoConnection
     {
         $host = getenv("MYSQL_TEST_HOST");
         if ($host === false) {
@@ -80,6 +81,25 @@ final class MySqlTest extends TestCase
         self::assertTrue($split->beginTransaction());
         self::assertTrue($split->rollback());
         self::assertSame("reader", $split->fetchColumn("SELECT @side"));
+    }
+
+    public function testOmittingSqlModesUsesLarvaDefaults(): void
+    {
+        $connection = $this->connect();
+        $value = $connection->fetchColumn("SELECT @@SESSION.sql_mode");
+        self::assertIsString($value);
+        $modes = explode(",", $value);
+        self::assertContains("ONLY_FULL_GROUP_BY", $modes);
+        self::assertContains("STRICT_TRANS_TABLES", $modes);
+    }
+
+    public function testExplicitSqlModesReplaceTheDefaults(): void
+    {
+        $custom = $this->connect(["ANSI_QUOTES"]);
+        self::assertSame("ANSI_QUOTES", $custom->fetchColumn("SELECT @@SESSION.sql_mode"));
+
+        $empty = $this->connect([]);
+        self::assertSame("", $empty->fetchColumn("SELECT @@SESSION.sql_mode"));
     }
 
     #[DataProvider("prepareModes")]

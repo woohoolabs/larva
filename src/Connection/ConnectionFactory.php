@@ -85,7 +85,7 @@ class ConnectionFactory
     /**
      * @param array{
      *     host?: string, port?: int, database?: string, user?: string, password?: string,
-     *     charset?: string, collation?: string, modes?: string[], options?: array<int, mixed>, log?: bool
+     *     charset?: string, collation?: string, modes?: string[]|null, options?: array<int, mixed>, log?: bool
      * } $connection
      */
     private function createMySqlConnectionFromArray(array $connection): MySqlPdoConnection
@@ -98,7 +98,7 @@ class ConnectionFactory
             $connection["password"] ?? "",
             $connection["charset"] ?? "utf8mb4",
             $connection["collation"] ?? "utf8mb4_unicode_ci",
-            $connection["modes"] ?? [],
+            $connection["modes"] ?? null,
             $connection["options"] ?? [],
             $connection["log"] ?? false
         );

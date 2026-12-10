@@ -20,7 +20,7 @@ class MySqlPdoConnection extends AbstractPdoConnection
         string $password,
         string $charset = "utf8mb4",
         string $collation = "utf8mb4_unicode_ci",
-        array $modes = [],
+        ?array $modes = null,
         array $options = [],
         bool $isLogging = false
     ) {
@@ -35,9 +35,9 @@ class MySqlPdoConnection extends AbstractPdoConnection
         return new MySqlDriver();
     }
 
-    private static function getInitCommand(string $charset, string $collation, array $modes): string
+    private static function getInitCommand(string $charset, string $collation, ?array $modes): string
     {
-        $defaultModes = [
+        $modes ??= [
             "ONLY_FULL_GROUP_BY",
             "STRICT_TRANS_TABLES",
             "NO_ZERO_IN_DATE",
@@ -45,7 +45,7 @@ class MySqlPdoConnection extends AbstractPdoConnection
             "ERROR_FOR_DIVISION_BY_ZERO",
             "NO_ENGINE_SUBSTITUTION",
         ];
-        $modesString = implode(",", $modes + $defaultModes);
+        $modesString = implode(",", $modes);
 
         return "SET SESSION SQL_MODE='$modesString', NAMES '$charset' COLLATE '$collation';";
     }
