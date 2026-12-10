@@ -30,6 +30,7 @@ FIXED:
 - Use the inner query and its parameters when selecting from a derived table.
 - Generate valid LEFT JOIN and RIGHT JOIN clauses.
 - Bind each JOIN condition’s parameters once and in SQL order.
+- Preserve UNION and UNION ALL semantics across multiple branches.
 
 ## 0.7.3 - 2020-06-23
 

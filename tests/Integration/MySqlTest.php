@@ -13,7 +13,9 @@ use WoohooLabs\Larva\Connection\MasterSlaveConnection;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
+use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 
+use function array_column;
 use function explode;
 use function getenv;
 use function iterator_to_array;
@@ -142,6 +144,22 @@ final class MySqlTest extends TestCase
 
         self::assertSame([2, 4, 5], $query->getParams($this->connection));
         self::assertSame([["id" => 2]], $query->fetchAll($this->connection));
+    }
+
+    public function testChainedUnionPreservesDuplicatesAndBranchParameters(): void
+    {
+        $select = static fn (int $value): SelectQueryBuilderInterface => SelectQueryBuilder::create()
+            ->selectExpression("2 AS n")
+            ->where(
+                ConditionBuilder::create()
+                    ->raw("? = 2", [$value])
+            );
+        $query = $select(1)
+            ->union($select(2))
+            ->union($select(2), false);
+
+        self::assertSame([1, 2, 2], $query->getParams($this->connection));
+        self::assertSame([2, 2], array_column($query->fetchAll($this->connection), "n"));
     }
 
     #[DataProvider("prepareModes")]

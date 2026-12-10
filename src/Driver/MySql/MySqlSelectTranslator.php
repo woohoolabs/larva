@@ -18,7 +18,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
 {
     public function translateSelectQuery(SelectQueryInterface $query): TranslatedQuerySegment
     {
-        return $this->compileTranslatedClauses(
+        $base = $this->compileTranslatedClauses(
             [
                 [$this->translateSelect($query)],
                 $this->translateFrom($query),
@@ -30,9 +30,21 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
                 $this->translateLimit($query),
                 $this->translateOffset($query),
                 $this->translateLock($query),
-                $this->translateUnions($query),
             ]
         );
+
+        if ($query->getUnions() === []) {
+            return $base;
+        }
+
+        $result = new TranslatedQuerySegment("(" . $base->getSql() . ")", $base->getParams());
+        foreach ($query->getUnions() as $union) {
+            $branch = $this->translateSelectQuery($union["query"]);
+            $operator = $union["distinct"] ? "UNION" : "UNION ALL";
+            $result->add($operator . " (" . $branch->getSql() . ")", $branch->getParams());
+        }
+
+        return $result;
     }
 
     public function translateConditions(ConditionsInterface $conditions): TranslatedQuerySegment
@@ -86,16 +98,15 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
 
     private function translateSelect(SelectQueryInterface $query): TranslatedQuerySegment
     {
-        $union = $query->getUnions() === [] ? "" : "(";
         $distinct = $query->isDistinct() ? " DISTINCT" : "";
 
         $selectExpressions = $this->getSelectExpressions($query);
 
         if ($selectExpressions === []) {
-            return $this->createTranslatedClause("{$union}SELECT$distinct", "*");
+            return $this->createTranslatedClause("SELECT$distinct", "*");
         }
 
-        return $this->createTranslatedClause("{$union}SELECT$distinct", implode(",", $selectExpressions));
+        return $this->createTranslatedClause("SELECT$distinct", implode(",", $selectExpressions));
     }
 
     private function getSelectExpressions(SelectQueryInterface $query): array
@@ -323,24 +334,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         return [
             new TranslatedQuerySegment($mode),
         ];
-    }
-
-    /**
-     * @return TranslatedQuerySegment[]
-     */
-    private function translateUnions(SelectQueryInterface $query): array
-    {
-        $result = [];
-
-        foreach ($query->getUnions() as $union) {
-            $unionSegment = $this->translateSelectQuery($union["query"]);
-            $all = $union["distinct"] ? "" : "ALL ";
-            $select = $unionSegment->getSql();
-
-            $result[] = $this->createTranslatedClause(") UNION", "($all$select)", $unionSegment->getParams());
-        }
-
-        return $result;
     }
 
     private function translateColumnToValueCondition(TranslatedQuerySegment $querySegment, array $condition): void
