@@ -11,11 +11,9 @@ use WoohooLabs\Larva\Query\Delete\DeleteQueryInterface;
 
 class MySqlDeleteTranslator extends AbstractQueryTranslator implements DeleteTranslatorInterface
 {
-    private MySqlSelectTranslator $selectTranslator;
-
-    public function __construct(MySqlSelectTranslator $conditionsTranslator)
-    {
-        $this->selectTranslator = $conditionsTranslator;
+    public function __construct(
+        private readonly MySqlSelectTranslator $conditionsTranslator
+    ) {
     }
 
     public function translateDeleteQuery(DeleteQueryInterface $query): TranslatedQuerySegment
@@ -51,7 +49,7 @@ class MySqlDeleteTranslator extends AbstractQueryTranslator implements DeleteTra
             return [];
         }
 
-        $querySegment = $this->selectTranslator->translateConditions($where);
+        $querySegment = $this->conditionsTranslator->translateConditions($where);
 
         return [
             $this->createTranslatedClause("WHERE", $querySegment->getSql(), $querySegment->getParams()),

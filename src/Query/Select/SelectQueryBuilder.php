@@ -281,10 +281,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $connection->fetch($query->getSql(), $query->getParams());
     }
 
-    /**
-     * @return mixed
-     */
-    public function fetchColumn(ConnectionInterface $connection)
+    public function fetchColumn(ConnectionInterface $connection): mixed
     {
         $query = $connection->getDriver()->translateSelectQuery($this);
 

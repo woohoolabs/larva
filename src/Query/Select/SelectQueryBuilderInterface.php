@@ -71,10 +71,7 @@ interface SelectQueryBuilderInterface extends QueryBuilderInterface
 
     public function fetch(ConnectionInterface $connection): iterable;
 
-    /**
-     * @return mixed
-     */
-    public function fetchColumn(ConnectionInterface $connection);
+    public function fetchColumn(ConnectionInterface $connection): mixed;
 
     public function toQuery(): SelectQueryInterface;
 }

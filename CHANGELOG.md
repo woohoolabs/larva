@@ -2,7 +2,13 @@
 
 ADDED:
 
+- Test on PHP 8.4, 8.5 and 8.6 with PHPUnit 13.
+
 CHANGED:
+
+- Require PHP 8.4 or later.
+- Add native parameter and return types and use readonly properties for constructor dependencies.
+- Update MySQL string interpolation and use the driver-specific PDO constant.
 
 REMOVED:
 

@@ -10,7 +10,7 @@ abstract class AbstractQueryTranslator
     {
         $query = new TranslatedQuerySegment();
 
-        foreach ($clauses as $name => $segments) {
+        foreach ($clauses as $segments) {
             foreach ($segments as $segment) {
                 /** @var TranslatedQuerySegment $segment */
                 if ($segment->getSql() === "") {

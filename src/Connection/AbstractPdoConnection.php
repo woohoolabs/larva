@@ -7,6 +7,7 @@ namespace WoohooLabs\Larva\Connection;
 use Closure;
 use PDO;
 use PDOStatement;
+use RuntimeException;
 use WoohooLabs\Larva\Driver\DriverInterface;
 
 use function is_float;
@@ -17,8 +18,8 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 {
     protected array $settings;
     private ?PDO $pdo = null;
-    private DriverInterface $driver;
-    private Logger $logger;
+    private readonly DriverInterface $driver;
+    private readonly Logger $logger;
 
     abstract protected function createDriver(): DriverInterface;
 
@@ -44,12 +45,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         $statement = $this->getPdo()->prepare($sql);
         $this->executePreparedStatement($statement, $sql, $params);
 
-        $result = $statement->fetchAll();
-        if ($result === false) {
-            return [];
-        }
-
-        return $result;
+        return $statement->fetchAll();
     }
 
     public function fetch(string $sql, array $params = []): iterable
@@ -64,10 +60,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return [];
     }
 
-    /**
-     * @return mixed
-     */
-    public function fetchColumn(string $sql, array $params = [])
+    public function fetchColumn(string $sql, array $params = []): mixed
     {
         $statement = $this->getPdo()->prepare($sql);
         $this->executePreparedStatement($statement, $sql, $params);
@@ -117,7 +110,12 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 
     public function getLastInsertedId(?string $name = null): string
     {
-        return $this->getPdo()->lastInsertId($name ?? "");
+        $id = $this->getPdo()->lastInsertId($name ?? "");
+        if ($id === false) {
+            throw new RuntimeException("Failed to get the last inserted ID.");
+        }
+
+        return $id;
     }
 
     public function getDriver(): DriverInterface
@@ -181,6 +179,9 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         );
     }
 
+    /**
+     * @param Closure(): bool $query
+     */
     private function executeSql(string $sql, array $params, Closure $query): bool
     {
         $t1 = $this->logger->getTime();

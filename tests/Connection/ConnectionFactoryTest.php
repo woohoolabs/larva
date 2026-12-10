@@ -12,10 +12,7 @@ use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 
 class ConnectionFactoryTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function createConnectionWhenEmpty(): void
+    public function testCreateConnectionWhenEmpty(): void
     {
         $factory = new ConnectionFactory([]);
 
@@ -24,10 +21,7 @@ class ConnectionFactoryTest extends TestCase
         $factory->createConnection("connection");
     }
 
-    /**
-     * @test
-     */
-    public function createConnectionWhenEmptyDriver(): void
+    public function testCreateConnectionWhenEmptyDriver(): void
     {
         $factory = new ConnectionFactory(
             [
@@ -40,10 +34,7 @@ class ConnectionFactoryTest extends TestCase
         $factory->createConnection("connection");
     }
 
-    /**
-     * @test
-     */
-    public function createConnectionWhenNonexistentDriver(): void
+    public function testCreateConnectionWhenNonexistentDriver(): void
     {
         $factory = new ConnectionFactory(
             [
@@ -58,10 +49,7 @@ class ConnectionFactoryTest extends TestCase
         $factory->createConnection("connection");
     }
 
-    /**
-     * @test
-     */
-    public function createConnectionWhenMasterSlaveWithMissingMaster(): void
+    public function testCreateConnectionWhenMasterSlaveWithMissingMaster(): void
     {
         $factory = new ConnectionFactory(
             [
@@ -73,13 +61,10 @@ class ConnectionFactoryTest extends TestCase
 
         $this->expectException(DomainException::class);
 
-        $connection = $factory->createConnection("connection");
+        $factory->createConnection("connection");
     }
 
-    /**
-     * @test
-     */
-    public function createConnectionWhenMasterSlaveWithMissingSlaves(): void
+    public function testCreateConnectionWhenMasterSlaveWithMissingSlaves(): void
     {
         $factory = new ConnectionFactory(
             [
@@ -95,10 +80,7 @@ class ConnectionFactoryTest extends TestCase
         $factory->createConnection("connection");
     }
 
-    /**
-     * @test
-     */
-    public function createConnectionWhenMasterSlaveWithEmptySlaves(): void
+    public function testCreateConnectionWhenMasterSlaveWithEmptySlaves(): void
     {
         $factory = new ConnectionFactory(
             [
@@ -115,10 +97,20 @@ class ConnectionFactoryTest extends TestCase
         $factory->createConnection("connection");
     }
 
-    /**
-     * @test
-     */
-    public function createConnectionWhenMasterSlaveWithSameMasterName(): void
+    public function testCreateConnectionWhenSlaveNameIsNotAString(): void
+    {
+        $factory = new ConnectionFactory([
+            "connection" => ["driver" => "master-slave", "master" => "master1", "slaves" => [123]],
+            "master1" => ["driver" => "mysql"],
+        ]);
+
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage("Invalid slave connection name!");
+
+        $factory->createConnection("connection");
+    }
+
+    public function testCreateConnectionWhenMasterSlaveWithSameMasterName(): void
     {
         $factory = new ConnectionFactory(
             [
@@ -137,10 +129,7 @@ class ConnectionFactoryTest extends TestCase
         $factory->createConnection("connection");
     }
 
-    /**
-     * @test
-     */
-    public function createConnectionWhenMasterSlaveWithSameSlaveName(): void
+    public function testCreateConnectionWhenMasterSlaveWithSameSlaveName(): void
     {
         $factory = new ConnectionFactory(
             [
@@ -159,10 +148,7 @@ class ConnectionFactoryTest extends TestCase
         $factory->createConnection("connection");
     }
 
-    /**
-     * @test
-     */
-    public function createConnectionWhenMasterSlaveWithMissingMasterDefinition(): void
+    public function testCreateConnectionWhenMasterSlaveWithMissingMasterDefinition(): void
     {
         $factory = new ConnectionFactory(
             [
@@ -184,10 +170,7 @@ class ConnectionFactoryTest extends TestCase
         $factory->createConnection("connection");
     }
 
-    /**
-     * @test
-     */
-    public function createConnectionWhenMasterSlaveWithMissingSlaveDefinition(): void
+    public function testCreateConnectionWhenMasterSlaveWithMissingSlaveDefinition(): void
     {
         $factory = new ConnectionFactory(
             [
@@ -209,10 +192,7 @@ class ConnectionFactoryTest extends TestCase
         $factory->createConnection("connection");
     }
 
-    /**
-     * @test
-     */
-    public function createConnectionWhenMasterSlave(): void
+    public function testCreateConnectionWhenMasterSlave(): void
     {
         $factory = new ConnectionFactory(
             [
@@ -237,10 +217,7 @@ class ConnectionFactoryTest extends TestCase
         $this->assertInstanceOf(MasterSlaveConnection::class, $connection);
     }
 
-    /**
-     * @test
-     */
-    public function createConnectionWhenMySql(): void
+    public function testCreateConnectionWhenMySql(): void
     {
         $factory = new ConnectionFactory(
             [

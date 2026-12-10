@@ -8,12 +8,12 @@ use function is_bool;
 
 class TranslatedQuerySegment
 {
-    private string $sql;
     private array $params = [];
 
-    public function __construct(string $sql = "", array $params = [])
-    {
-        $this->sql = $sql;
+    public function __construct(
+        private string $sql = "",
+        array $params = []
+    ) {
         $this->addParams($params);
     }
 
