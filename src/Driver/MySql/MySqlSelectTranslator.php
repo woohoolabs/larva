@@ -140,7 +140,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $alias = $from["alias"] === "" ? "" : " AS `" . $from["alias"] . "`";
 
         if ($from["type"] === "subquery") {
-            $subselectSegment = $this->translateSelectQuery($from["from"]);
+            $subselectSegment = $this->translateSelectQuery($from["table"]);
             $subselect = $subselectSegment->getSql();
 
             return [

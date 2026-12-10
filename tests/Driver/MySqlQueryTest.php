@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WoohooLabs\Larva\Tests\Driver;
+
+use PHPUnit\Framework\TestCase;
+use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
+use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
+use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
+
+final class MySqlQueryTest extends TestCase
+{
+    public function testDerivedTableKeepsItsBindingsBeforeTheOuterPredicate(): void
+    {
+        $inner = SelectQueryBuilder::create()
+            ->selectColumn("id")
+            ->from("items")
+            ->where(
+                ConditionBuilder::create()
+                    ->columnToValue("id", ">", 5)
+            );
+        $outer = SelectQueryBuilder::create()
+            ->fromSubquery($inner, "filtered")
+            ->where(
+                ConditionBuilder::create()
+                    ->columnToValue("id", "<", 10, "filtered")
+            );
+        $result = (new MySqlDriver())->translateSelectQuery($outer->toQuery());
+
+        self::assertStringContainsString("FROM (", $result->getSql());
+        self::assertStringContainsString(") AS `filtered`", $result->getSql());
+        self::assertSame([5, 10], $result->getParams());
+    }
+}
