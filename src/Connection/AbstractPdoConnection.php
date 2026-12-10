@@ -42,20 +42,14 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 
     public function fetchAll(string $sql, array $params = []): array
     {
-        $statement = $this
-            ->getPdo()
-            ->prepare($sql);
-        $this->executePreparedStatement($statement, $sql, $params);
+        $statement = $this->query($sql, $params);
 
         return $statement->fetchAll();
     }
 
     public function fetch(string $sql, array $params = []): iterable
     {
-        $statement = $this
-            ->getPdo()
-            ->prepare($sql);
-        $this->executePreparedStatement($statement, $sql, $params);
+        $statement = $this->query($sql, $params);
 
         try {
             while (($row = $statement->fetch()) !== false) {
@@ -68,10 +62,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 
     public function fetchColumn(string $sql, array $params = []): mixed
     {
-        $statement = $this
-            ->getPdo()
-            ->prepare($sql);
-        $this->executePreparedStatement($statement, $sql, $params);
+        $statement = $this->query($sql, $params);
 
         return $statement->fetchColumn();
     }
@@ -82,7 +73,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
             ->getPdo()
             ->prepare($sql);
 
-        return $this->executePreparedStatement($statement, $sql, $params);
+        return $statement !== false && $this->executePreparedStatement($statement, $sql, $params);
     }
 
     public function beginTransaction(): bool
@@ -172,6 +163,18 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         ];
     }
 
+    private function query(string $sql, array $params): PDOStatement
+    {
+        $statement = $this
+            ->getPdo()
+            ->prepare($sql);
+        if ($statement === false || !$this->executePreparedStatement($statement, $sql, $params)) {
+            throw new RuntimeException("Failed to execute the query.");
+        }
+
+        return $statement;
+    }
+
     private function executePreparedStatement(PDOStatement $statement, string $sql, array $params): bool
     {
         foreach ($params as $key => $value) {
@@ -185,7 +188,9 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 
             $bindKey = is_string($key) ? $key : $key + 1;
 
-            $statement->bindValue($bindKey, $value, $bindType);
+            if (!$statement->bindValue($bindKey, $value, $bindType)) {
+                return false;
+            }
         }
 
         return $this->executeSql(

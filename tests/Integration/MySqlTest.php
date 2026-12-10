@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Tests\Integration;
 
+use PDO;
 use Pdo\Mysql;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 
 use function getenv;
@@ -36,5 +39,19 @@ final class MySqlTest extends TestCase
             break;
         }
         self::assertSame(3, $connection->fetchColumn("SELECT 3"));
+    }
+
+    public static function prepareModes(): array
+    {
+        return [[false], [true]];
+    }
+
+    #[DataProvider("prepareModes")]
+    public function testReadErrorsRemainDistinguishableFromEmptyResultsInSilentMode(bool $emulate): void
+    {
+        $connection = $this->connect(options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT, PDO::ATTR_EMULATE_PREPARES => $emulate]);
+        self::assertFalse($connection->execute("INSERT INTO missing_table (id) VALUES (?)", [1]));
+        $this->expectException(RuntimeException::class);
+        $connection->fetchAll("SELECT id FROM missing_table");
     }
 }
