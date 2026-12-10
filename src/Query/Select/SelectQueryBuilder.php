@@ -181,6 +181,13 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    public function groupByExpression(string $expression): SelectQueryBuilderInterface
+    {
+        $this->groupBy[] = ["expression" => $expression];
+
+        return $this;
+    }
+
     public function having(ConditionBuilderInterface $having): SelectQueryBuilderInterface
     {
         $this->having = $having->toConditions();

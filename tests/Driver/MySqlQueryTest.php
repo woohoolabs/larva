@@ -231,4 +231,19 @@ final class MySqlQueryTest extends TestCase
                 ->getParams()
         );
     }
+
+    public function testQualifiedOrderAndGroupAttributesAreQuotedComponentByComponent(): void
+    {
+        $query = SelectQueryBuilder::create()
+            ->from("items", "i")
+            ->groupByAttributes(["i.order", "tick`name"])
+            ->groupByExpression("YEAR(i.created_at)")
+            ->orderByAttribute("i.order", "DESC");
+        $sql = (new MySqlDriver())
+            ->translateSelectQuery($query->toQuery())
+            ->getSql();
+
+        self::assertStringContainsString("GROUP BY `i`.`order`,`tick``name`,YEAR(i.created_at)", $sql);
+        self::assertStringContainsString("`i`.`order` DESC", $sql);
+    }
 }

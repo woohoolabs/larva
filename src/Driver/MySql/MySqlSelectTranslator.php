@@ -224,12 +224,16 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
      */
     private function translateGroupBy(SelectQueryInterface $query): array
     {
-        if ($query->getGroupBy() === []) {
+        $groups = [];
+        foreach ($query->getGroupBy() as $group) {
+            $groups[] = is_string($group) ? MySqlIdentifier::quoteQualified($group) : $group["expression"];
+        }
+        if ($groups === []) {
             return [];
         }
 
         return [
-            $this->createTranslatedClause("GROUP BY", implode(",", $query->getGroupBy())),
+            $this->createTranslatedClause("GROUP BY", implode(",", $groups)),
         ];
     }
 
@@ -264,7 +268,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $count = count($query->getOrderBy());
         foreach ($query->getOrderBy() as $i => $orderBy) {
             if ($orderBy["type"] === "attribute") {
-                $expression = "`" . $orderBy["attribute"] . "`";
+                $expression = MySqlIdentifier::quoteQualified($orderBy["attribute"]);
             } else {
                 $expression = $orderBy["expression"];
             }

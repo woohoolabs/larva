@@ -49,6 +49,11 @@ For example, `["ANSI_QUOTES"]` enables only that mode and `[]` disables all mode
 
 ## Advanced Usage
 
+Pass unquoted column names to `orderByAttribute()` and `groupBy()`. Both accept
+qualified names such as `s.id`. For SQL expressions, use `orderByExpression()`
+or `groupByExpression()`. Migrate calls such as `groupBy("YEAR(created_at)")`
+to `groupByExpression("YEAR(created_at)")` when upgrading to 0.8.
+
 Raw conditions and assignments accept named PDO parameters, for example
 `raw("score BETWEEN :low AND :high", ["high" => 10, "low" => 1])`.
 Use a distinct name per placeholder and one PDO parameter style per statement.

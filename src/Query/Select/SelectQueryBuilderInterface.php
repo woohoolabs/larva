@@ -47,6 +47,8 @@ interface SelectQueryBuilderInterface extends QueryBuilderInterface
 
     public function groupByAttributes(array $attributes): SelectQueryBuilderInterface;
 
+    public function groupByExpression(string $expression): SelectQueryBuilderInterface;
+
     public function having(ConditionBuilderInterface $having): SelectQueryBuilderInterface;
 
     public function addHavingGroup(ConditionBuilderInterface $having, string $operator = "AND"): SelectQueryBuilderInterface;

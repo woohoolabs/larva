@@ -365,4 +365,18 @@ final class MySqlTest extends TestCase
             );
         self::assertSame(1, $query->fetchColumn($connection));
     }
+
+    public function testGroupAndOrderByReservedAndQualifiedColumnNames(): void
+    {
+        $this->connection->execute("CREATE TEMPORARY TABLE scores (`order` INT)");
+        $this->connection->execute("INSERT INTO scores VALUES (1), (2), (1)");
+        $query = SelectQueryBuilder::create()
+            ->selectColumn("order", "s")
+            ->selectCount(alias: "total")
+            ->from("scores", "s")
+            ->groupBy("order")
+            ->orderByAttribute("s.order", "DESC");
+
+        self::assertSame([["order" => 2, "total" => 1], ["order" => 1, "total" => 2]], $query->fetchAll($this->connection));
+    }
 }
