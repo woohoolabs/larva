@@ -10,8 +10,7 @@ use WoohooLabs\Larva\Driver\TranslatedQuerySegment;
 use WoohooLabs\Larva\Driver\UpdateTranslatorInterface;
 use WoohooLabs\Larva\Query\Update\UpdateQueryInterface;
 
-use function array_merge;
-use function rtrim;
+use function array_key_last;
 
 class MySqlUpdateTranslator extends AbstractQueryTranslator implements UpdateTranslatorInterface
 {
@@ -54,26 +53,19 @@ class MySqlUpdateTranslator extends AbstractQueryTranslator implements UpdateTra
      */
     private function translateValues(UpdateQueryInterface $query): array
     {
-        $values = "";
-        $params = [];
-
-        foreach ($query->getValues() as $row) {
-            $rowColumn = $row["column"];
-            $rowValue = $row["type"] === "value" ? "?" : $row["value"];
-
-            $values .= "`$rowColumn` = $rowValue, ";
-
-            if ($row["type"] === "value") {
-                $params[] = $row["value"];
-            } else {
-                $params = array_merge($params, $row["params"]);
-            }
+        $result = new TranslatedQuerySegment("SET");
+        $values = $query->getValues();
+        $lastKey = array_key_last($values);
+        foreach ($values as $key => $row) {
+            $column = $row["column"];
+            $isValue = $row["type"] === "value";
+            $expression = $isValue ? "?" : $row["value"];
+            $params = $isValue ? [$row["value"]] : $row["params"];
+            $comma = $key === $lastKey ? "" : ",";
+            $result->add("`$column` = $expression$comma", $params);
         }
-        $values = rtrim($values, ", ");
 
-        return [
-            $this->createTranslatedClause("SET", $values, $params),
-        ];
+        return [$result];
     }
 
     /**

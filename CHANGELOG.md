@@ -18,6 +18,7 @@ BC BREAKS:
 - Adding a condition to a cloned builder no longer changes its source. Apply shared predicates before cloning.
 - UPDATE requires an explicit WHERE condition. A missing or empty condition raises `InvalidArgumentException` during translation. To update every row, use an explicit `1 = 1` predicate.
 - MySQL handles returned by `getPdo()` have the concrete class `Pdo\Mysql`. Use `instanceof PDO` if your code checks for a generic PDO handle.
+- String keys in raw parameter arrays are PDO placeholder names. Pass a list for positional placeholders and use distinct names for distinct bound values.
 
 CHANGED:
 
@@ -29,6 +30,7 @@ REMOVED:
 
 FIXED:
 
+- Preserve named PDO bindings across query clauses and subqueries.
 - Stream rows from the first PDO result set and release its cursor when iteration ends.
 - Report failures to prepare, bind or execute statements in silent PDO mode.
 - Preserve boolean and floating-point values with native and emulated prepares.

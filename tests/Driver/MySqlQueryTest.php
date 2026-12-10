@@ -203,4 +203,32 @@ final class MySqlQueryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         (new MySqlDriver())->translateUpdateQuery($update->toQuery());
     }
+
+    public function testConflictingNamedBindingsAreRejectedWhenMergingClauses(): void
+    {
+        $query = UpdateQueryBuilder::create()
+            ->table("items")
+            ->setRawValue("flag", ":value", ["value" => null])
+            ->where(
+                ConditionBuilder::create()
+                    ->raw("id = :value", [":value" => 7])
+            );
+        $this->expectException(InvalidArgumentException::class);
+        (new MySqlDriver())->translateUpdateQuery($query->toQuery());
+    }
+
+    public function testInListKeysAreIndependentOfParameterNames(): void
+    {
+        $query = SelectQueryBuilder::create()
+            ->where(
+                ConditionBuilder::create()
+                    ->inValues("id", ["first" => 7, "second" => 8])
+            );
+        self::assertSame(
+            [7, 8],
+            (new MySqlDriver())
+                ->translateSelectQuery($query->toQuery())
+                ->getParams()
+        );
+    }
 }

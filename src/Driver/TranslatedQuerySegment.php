@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Driver;
 
+use InvalidArgumentException;
+
+use function array_key_exists;
 use function is_bool;
+use function is_int;
+use function ltrim;
 
 class TranslatedQuerySegment
 {
@@ -35,12 +40,21 @@ class TranslatedQuerySegment
 
     private function addParams(array $params): void
     {
-        foreach ($params as $param) {
+        foreach ($params as $key => $param) {
             if (is_bool($param)) {
                 $param = (int) $param;
             }
 
-            $this->params[] = $param;
+            if (is_int($key)) {
+                $this->params[] = $param;
+                continue;
+            }
+
+            $name = ":" . ltrim($key, ":");
+            if (array_key_exists($name, $this->params) && $this->params[$name] !== $param) {
+                throw new InvalidArgumentException("Conflicting values for parameter $name.");
+            }
+            $this->params[$name] = $param;
         }
     }
 }

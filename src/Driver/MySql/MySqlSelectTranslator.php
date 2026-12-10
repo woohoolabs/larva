@@ -12,6 +12,7 @@ use WoohooLabs\Larva\Query\Condition\ConditionsInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryInterface;
 
 use function array_fill;
+use function array_values;
 use function count;
 use function implode;
 use function is_string;
@@ -413,7 +414,7 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
 
         $valuePattern = implode(",", array_fill(0, count($values), "?"));
 
-        $querySegment->add("$prefix`$column` {$negation}IN ($valuePattern)", $values);
+        $querySegment->add("$prefix`$column` {$negation}IN ($valuePattern)", array_values($values));
     }
 
     private function translateInSubselect(TranslatedQuerySegment $querySegment, array $condition): void

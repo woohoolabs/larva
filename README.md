@@ -49,6 +49,12 @@ For example, `["ANSI_QUOTES"]` enables only that mode and `[]` disables all mode
 
 ## Advanced Usage
 
+Raw conditions and assignments accept named PDO parameters, for example
+`raw("score BETWEEN :low AND :high", ["high" => 10, "low" => 1])`.
+Use a distinct name per placeholder and one PDO parameter style per statement.
+When combining raw SQL with builder-generated `?` placeholders, pass positional
+parameters to the raw fragments as well.
+
 `inValues("id", [])` matches no rows. `notInValues("id", [])` throws an
 `InvalidArgumentException`. Handle an empty exclusion list explicitly when the
 intended result is to match every row.

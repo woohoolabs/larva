@@ -332,4 +332,37 @@ final class MySqlTest extends TestCase
         self::assertSame(0, $pdo->getWarningCount());
         self::assertSame($pdo, $this->connection->getPdo());
     }
+
+    #[DataProvider("prepareModes")]
+    public function testNamedParametersBindByNameAcrossQueryClauses(bool $emulate): void
+    {
+        $connection = $this->connect(options: [PDO::ATTR_EMULATE_PREPARES => $emulate]);
+        $connection->execute("CREATE TEMPORARY TABLE scores (id INT PRIMARY KEY, score INT)");
+        $connection->execute("INSERT INTO scores VALUES (1, 0), (2, 0)");
+
+        $update = UpdateQueryBuilder::create()
+            ->table("scores")
+            ->setRawValue("score", ":high - :low", ["low" => 2, ":high" => 7])
+            ->where(
+                ConditionBuilder::create()
+                    ->raw("id = :id", ["id" => 1])
+            );
+        self::assertTrue($update->execute($connection));
+        self::assertSame([5, 0], array_column($connection->fetchAll("SELECT score FROM scores ORDER BY id"), "score"));
+
+        $inner = SelectQueryBuilder::create()
+            ->selectColumn("id")
+            ->from("scores")
+            ->where(
+                ConditionBuilder::create()
+                    ->raw("score BETWEEN :min AND :max", ["max" => 6, "min" => 4])
+            );
+        $query = SelectQueryBuilder::create()
+            ->fromSubquery($inner, "s")
+            ->where(
+                ConditionBuilder::create()
+                    ->raw("id = :wanted", ["wanted" => 1])
+            );
+        self::assertSame(1, $query->fetchColumn($connection));
+    }
 }
