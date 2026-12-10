@@ -1,5 +1,9 @@
 ## Unreleased
 
+ADDED:
+
+- Add array and iterable PHPDoc types for bound parameters, query results, query clauses and query log entries.
+
 FIXED:
 
 - Preserve the column prefix in a `NOT IN` subquery condition.
