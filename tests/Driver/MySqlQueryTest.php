@@ -109,4 +109,20 @@ final class MySqlQueryTest extends TestCase
         self::assertStringEndsWith("`i`.`flag` IS NOT " . $expected, $result->getSql());
         self::assertSame([], $result->getParams());
     }
+
+    public function testAnEmptyInListDoesNotConsumeSurroundingParameters(): void
+    {
+        $where = ConditionBuilder::create()
+            ->raw("a = ?", [1])
+            ->or()
+            ->inValues("id", [])
+            ->and()
+            ->raw("b = ?", [2]);
+        $query = SelectQueryBuilder::create()
+            ->where($where);
+        $result = (new MySqlDriver())->translateSelectQuery($query->toQuery());
+
+        self::assertStringContainsString("0 = 1", $result->getSql());
+        self::assertSame([1, 2], $result->getParams());
+    }
 }

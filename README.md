@@ -49,6 +49,10 @@ For example, `["ANSI_QUOTES"]` enables only that mode and `[]` disables all mode
 
 ## Advanced Usage
 
+`inValues("id", [])` matches no rows. `notInValues("id", [])` throws an
+`InvalidArgumentException`. Handle an empty exclusion list explicitly when the
+intended result is to match every row.
+
 Pass `null`, `true` or `false` to `is()` and `isNot()`. The strings `NULL`,
 `TRUE`, `FALSE` and `UNKNOWN` are also accepted, regardless of case.
 

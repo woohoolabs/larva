@@ -402,6 +402,15 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         $column = $condition["column"];
         $negation = $condition["not"] ? "NOT " : "";
         $values = $condition["values"];
+        if ($values === []) {
+            if ($condition["not"]) {
+                throw new InvalidArgumentException("An empty NOT IN list would match every row.");
+            }
+            $querySegment->add("0 = 1");
+
+            return;
+        }
+
         $valuePattern = implode(",", array_fill(0, count($values), "?"));
 
         $querySegment->add("$prefix`$column` {$negation}IN ($valuePattern)", $values);

@@ -15,6 +15,7 @@ use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
+use WoohooLabs\Larva\Query\Update\UpdateQueryBuilder;
 
 use function array_column;
 use function explode;
@@ -192,6 +193,29 @@ final class MySqlTest extends TestCase
             ->orderByAttribute("id")
             ->offset(1);
         self::assertSame([2, 3], array_column($query->fetchAll($this->connection), "id"));
+    }
+
+    public function testEmptyListsCannotAccidentallyUpdateAllRows(): void
+    {
+        $update = UpdateQueryBuilder::create()
+            ->table("items")
+            ->setValue("flag", false);
+        self::assertTrue(
+            $update
+                ->where(
+                    ConditionBuilder::create()
+                        ->inValues("id", [])
+                )
+                ->execute($this->connection)
+        );
+        self::assertSame(1, $this->connection->fetchColumn("SELECT flag FROM items WHERE id = 1"));
+        $this->expectException(InvalidArgumentException::class);
+        $update
+            ->where(
+                ConditionBuilder::create()
+                    ->notInValues("id", [])
+            )
+            ->execute($this->connection);
     }
 
     #[DataProvider("prepareModes")]
