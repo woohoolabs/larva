@@ -14,6 +14,7 @@ BC BREAKS:
 - An explicit `modes` list replaces every default MySQL SQL mode. Omit it or pass `null` to use Larva’s defaults. Pass `[]` to disable all session SQL modes.
 - `is()` and `isNot()` throw `InvalidArgumentException` for unsupported literals. Use `raw()` for other SQL predicates.
 - `notInValues()` with an empty list throws `InvalidArgumentException` during translation. Omit the predicate explicitly if all rows should match.
+- An insert with no source or with both VALUES and SELECT throws `InvalidArgumentException` during translation.
 
 CHANGED:
 
@@ -36,6 +37,7 @@ FIXED:
 - Support offsets without an explicit limit.
 - Translate boolean and null literals in IS predicates and reject unsupported values.
 - Match no rows for an empty IN list and reject an empty NOT IN list.
+- Generate INSERT … SELECT and validate that each insert has exactly one source.
 
 ## 0.7.3 - 2020-06-23
 

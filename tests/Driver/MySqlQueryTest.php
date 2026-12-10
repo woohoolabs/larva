@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Tests\Driver;
 
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
+use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
 
 use function trim;
@@ -124,5 +126,14 @@ final class MySqlQueryTest extends TestCase
 
         self::assertStringContainsString("0 = 1", $result->getSql());
         self::assertSame([1, 2], $result->getParams());
+    }
+
+    public function testInsertRequiresAnExplicitSource(): void
+    {
+        $insert = InsertQueryBuilder::create()
+            ->into("items")
+            ->columns(["id"]);
+        $this->expectException(InvalidArgumentException::class);
+        (new MySqlDriver())->translateInsertQuery($insert->toQuery());
     }
 }

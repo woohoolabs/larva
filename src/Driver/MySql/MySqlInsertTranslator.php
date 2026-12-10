@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Driver\MySql;
 
+use InvalidArgumentException;
 use WoohooLabs\Larva\Driver\AbstractQueryTranslator;
 use WoohooLabs\Larva\Driver\InsertTranslatorInterface;
 use WoohooLabs\Larva\Driver\SelectTranslatorInterface;
@@ -58,10 +59,21 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
      */
     private function translateValues(InsertQueryInterface $query): array
     {
+        $rows = $query->getValues();
+        if ($query->getSelect() !== null) {
+            if ($rows !== []) {
+                throw new InvalidArgumentException("INSERT cannot combine VALUES and SELECT.");
+            }
+
+            return [];
+        }
+        if ($rows === []) {
+            throw new InvalidArgumentException("INSERT requires VALUES or SELECT.");
+        }
         $values = "";
         $params = [];
 
-        foreach ($query->getValues() as $row) {
+        foreach ($rows as $row) {
             $values .= "(" . implode(",", array_fill(0, count($row), "?")) . "),";
             $params = array_merge($params, array_values($row));
         }

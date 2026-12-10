@@ -13,6 +13,7 @@ use RuntimeException;
 use WoohooLabs\Larva\Connection\MasterSlaveConnection;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
+use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Larva\Query\Update\UpdateQueryBuilder;
@@ -162,6 +163,38 @@ final class MySqlTest extends TestCase
 
         self::assertSame([1, 2, 2], $query->getParams($this->connection));
         self::assertSame([2, 2], array_column($query->fetchAll($this->connection), "n"));
+    }
+
+    public function testInsertFromSelectAndMultiRowValues(): void
+    {
+        $this->connection->execute("CREATE TEMPORARY TABLE copied (id INT, label VARCHAR(20))");
+        $insert = InsertQueryBuilder::create()
+            ->into("copied")
+            ->columns(["id", "label"]);
+        $source = SelectQueryBuilder::create()
+            ->selectColumns(["id", "label"])
+            ->from("items")
+            ->where(
+                ConditionBuilder::create()
+                    ->columnToValue("id", "=", 1)
+            );
+        self::assertTrue(
+            (clone $insert)
+                ->select($source)
+                ->execute($this->connection)
+        );
+        self::assertTrue(
+            (clone $insert)
+                ->multipleValues([[2, "two"], [3, "three"]])
+                ->execute($this->connection)
+        );
+        self::assertSame(["one", "two", "three"], array_column($this->connection->fetchAll("SELECT label FROM copied ORDER BY id"), "label"));
+
+        $this->expectException(InvalidArgumentException::class);
+        $insert
+            ->values([9, "nine"])
+            ->select($source)
+            ->execute($this->connection);
     }
 
     public function testIsPredicates(): void
