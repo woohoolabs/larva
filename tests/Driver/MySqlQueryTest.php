@@ -45,4 +45,31 @@ final class MySqlQueryTest extends TestCase
 
         self::assertSame("SELECT * FROM `items` LEFT JOIN `names` AS `n` RIGHT JOIN `tags` AS `t`", trim($result->getSql()));
     }
+
+    public function testEachJoinBindsOnlyItsOwnParameters(): void
+    {
+        $query = SelectQueryBuilder::create()
+            ->from("items")
+            ->join("names")
+            ->on(
+                ConditionBuilder::create()
+                    ->raw("names.id = ?", [4])
+            )
+            ->join("tags")
+            ->on(
+                ConditionBuilder::create()
+                    ->raw("tags.id = ?", [5])
+            )
+            ->where(
+                ConditionBuilder::create()
+                    ->raw("items.id = ?", [6])
+            );
+
+        self::assertSame(
+            [4, 5, 6],
+            (new MySqlDriver())
+                ->translateSelectQuery($query->toQuery())
+                ->getParams()
+        );
+    }
 }

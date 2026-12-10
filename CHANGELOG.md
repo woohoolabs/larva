@@ -29,6 +29,7 @@ FIXED:
 - Use the writer for reads until a transaction successfully commits or rolls back.
 - Use the inner query and its parameters when selecting from a derived table.
 - Generate valid LEFT JOIN and RIGHT JOIN clauses.
+- Bind each JOIN condition’s parameters once and in SQL order.
 
 ## 0.7.3 - 2020-06-23
 

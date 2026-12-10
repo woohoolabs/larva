@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use WoohooLabs\Larva\Connection\MasterSlaveConnection;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
+use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
+use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
 
 use function explode;
 use function getenv;
@@ -18,6 +20,15 @@ use function iterator_to_array;
 
 final class MySqlTest extends TestCase
 {
+    private MySqlPdoConnection $connection;
+
+    protected function setUp(): void
+    {
+        $this->connection = $this->connect();
+        $this->connection->execute("CREATE TEMPORARY TABLE items (id INT PRIMARY KEY, label VARCHAR(20), flag BOOLEAN NULL)");
+        $this->connection->execute("INSERT INTO items VALUES (1, 'one', TRUE), (2, 'two', FALSE), (3, 'three', NULL)");
+    }
+
     private function connect(?array $modes = null, array $options = []): MySqlPdoConnection
     {
         $host = getenv("MYSQL_TEST_HOST");
@@ -100,6 +111,37 @@ final class MySqlTest extends TestCase
 
         $empty = $this->connect([]);
         self::assertSame("", $empty->fetchColumn("SELECT @@SESSION.sql_mode"));
+    }
+
+    public function testJoinsAndNestedSelectBindInSqlOrder(): void
+    {
+        $this->connection->execute("CREATE TEMPORARY TABLE names (id INT)");
+        $this->connection->execute("CREATE TEMPORARY TABLE tags (id INT)");
+        $this->connection->execute("INSERT INTO names VALUES (4)");
+        $this->connection->execute("INSERT INTO tags VALUES (5)");
+        $base = SelectQueryBuilder::create()
+            ->selectColumn("id")
+            ->from("items")
+            ->where(
+                ConditionBuilder::create()
+                    ->columnToValue("id", "=", 2)
+            );
+        $query = SelectQueryBuilder::create()
+            ->selectColumn("id", "q")
+            ->fromSubquery($base, "q")
+            ->leftJoin("names", "n")
+            ->on(
+                ConditionBuilder::create()
+                    ->columnToValue("id", "=", 4, "n")
+            )
+            ->rightJoin("tags", "t")
+            ->on(
+                ConditionBuilder::create()
+                    ->columnToValue("id", "=", 5, "t")
+            );
+
+        self::assertSame([2, 4, 5], $query->getParams($this->connection));
+        self::assertSame([["id" => 2]], $query->fetchAll($this->connection));
     }
 
     #[DataProvider("prepareModes")]
