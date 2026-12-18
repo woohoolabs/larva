@@ -81,6 +81,35 @@ UpdateQueryBuilder::create()
 Pass `null`, `true` or `false` to `is()` and `isNot()`. The strings `NULL`,
 `TRUE`, `FALSE` and `UNKNOWN` are also accepted, regardless of case.
 
+### Count affected rows
+
+Use `execute()` for a boolean success flag. Use `executeStatement()` on a
+connection or an INSERT, UPDATE or DELETE builder when you need the number
+of affected rows. Both methods execute the write. Call only one of them.
+
+```php
+$affectedRows = UpdateQueryBuilder::create()
+    ->table("documents")
+    ->setValue("title", $title)
+    ->setRawValue("version", "version + 1")
+    ->where(
+        ConditionBuilder::create()
+            ->columnToValue("id", "=", $id)
+            ->and()
+            ->columnToValue("version", "=", $expectedVersion)
+    )
+    ->executeStatement($connection);
+```
+
+With a unique `id`, this update returns `1` on success and `0` if the document
+is missing or its version has changed. Incrementing the version ensures that
+a matching row changes even when the title stays the same.
+
+For raw SQL, call `$connection->executeStatement($sql, $params)`. Larva reads
+the count from the executed PDO statement on the writer without another query.
+The driver and its options determine how unchanged rows and upserts count.
+A failed statement throws an exception even in PDO silent mode.
+
 ### Insert or update on a duplicate key
 
 `onDuplicateKeyUpdate()` binds the values of an associative array to the

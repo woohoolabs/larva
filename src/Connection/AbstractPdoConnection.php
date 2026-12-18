@@ -91,6 +91,11 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $statement !== false && $this->executePreparedStatement($statement, $sql, $params);
     }
 
+    public function executeStatement(string $sql, array $params = []): int
+    {
+        return $this->query($sql, $params)->rowCount();
+    }
+
     public function beginTransaction(): bool
     {
         return $this->executeSql(

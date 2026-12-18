@@ -1,3 +1,13 @@
+## Unreleased
+
+ADDED:
+
+- Return the driver's affected row count from `executeStatement()` on connections and INSERT, UPDATE and DELETE builders. The existing `execute()` still returns a boolean.
+
+BC BREAKS:
+
+- Custom implementations of `ConnectionInterface` must add `executeStatement(string $sql, array $params = []): int`. Custom insert, update and delete builders must add `executeStatement(ConnectionInterface $connection): int`.
+
 ## 0.8.1 - 2026-12-10
 
 ADDED:

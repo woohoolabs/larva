@@ -13,6 +13,7 @@ use RuntimeException;
 use WoohooLabs\Larva\Connection\MasterSlaveConnection;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
+use WoohooLabs\Larva\Query\Delete\DeleteQueryBuilder;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
@@ -81,6 +82,63 @@ final class MySqlTest extends TestCase
             ["fraction" => 1.75, "flag" => 0, "optional" => null],
             ["fraction" => -2.5, "flag" => 1, "optional" => 0],
         ], $connection->fetchAll("SELECT * FROM bindings ORDER BY flag"));
+    }
+
+    public static function foundRowsModes(): array
+    {
+        return [[false], [true]];
+    }
+
+    #[DataProvider("foundRowsModes")]
+    public function testVersionedWritesReturnTheRowCountWithoutAnotherQuery(bool $foundRows): void
+    {
+        $connection = $this->connect(options: [Mysql::ATTR_FOUND_ROWS => $foundRows]);
+        $connection->execute("CREATE TEMPORARY TABLE documents (id INT PRIMARY KEY, version INT)");
+        $connection->execute("INSERT INTO documents VALUES (1, 1)");
+        $sql = "UPDATE documents SET version = version + 1 WHERE id = :id AND version = :version";
+        $params = ["id" => 1, "version" => 1];
+
+        self::assertSame(1, $connection->executeStatement($sql, $params));
+        self::assertSame(0, $connection->executeStatement($sql, $params));
+        self::assertCount(4, $connection->getLog());
+        self::assertTrue($connection->execute($sql, $params));
+        self::assertSame(2, $connection->fetchColumn("SELECT version FROM documents WHERE id = 1"));
+    }
+
+    public function testWriteBuildersReturnAffectedRowCounts(): void
+    {
+        $insert = InsertQueryBuilder::create()
+            ->into("items")
+            ->columns(["id", "label"])
+            ->multipleValues([[4, "four"], [5, "five"]]);
+        $update = UpdateQueryBuilder::create()
+            ->table("items")
+            ->setValue("flag", true)
+            ->where(
+                ConditionBuilder::create()
+                    ->columnToValue("id", ">", 3)
+            );
+        $delete = DeleteQueryBuilder::create()
+            ->from("items")
+            ->where(
+                ConditionBuilder::create()
+                    ->columnToValue("id", "=", 4)
+            );
+
+        self::assertSame(2, $insert->executeStatement($this->connection));
+        self::assertSame(2, $update->executeStatement($this->connection));
+        self::assertSame(1, $delete->executeStatement($this->connection));
+        self::assertSame(0, $delete->executeStatement($this->connection));
+        self::assertTrue($delete->execute($this->connection));
+    }
+
+    #[DataProvider("prepareModes")]
+    public function testStatementFailuresThrowEvenInSilentMode(bool $emulate): void
+    {
+        $connection = $this->connect(options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT, PDO::ATTR_EMULATE_PREPARES => $emulate]);
+
+        $this->expectException(RuntimeException::class);
+        $connection->executeStatement("INSERT INTO missing_table (id) VALUES (?)", [1]);
     }
 
     public function testReadsStayOnWriterUntilTransactionEnds(): void

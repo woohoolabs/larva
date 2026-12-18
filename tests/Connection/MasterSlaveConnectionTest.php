@@ -27,6 +27,24 @@ final class MasterSlaveConnectionTest extends TestCase
         self::assertSame([$write, $read], (new MasterSlaveConnection($writer, $reader))->getLog());
     }
 
+    public function testExecuteStatementReturnsTheWritersRowCountOutsideATransaction(): void
+    {
+        $writer = $this->createMock(ConnectionInterface::class);
+        $reader = $this->createMock(ConnectionInterface::class);
+        $sql = "DELETE FROM items WHERE id > ?";
+        $writer
+            ->expects($this->once())
+            ->method("executeStatement")
+            ->with($sql, [3])
+            ->willReturn(2);
+        $reader
+            ->expects($this->never())
+            ->method("executeStatement");
+
+        $split = new MasterSlaveConnection($writer, $reader);
+        self::assertSame(2, $split->executeStatement($sql, [3]));
+    }
+
     public function testOnlySuccessfulTransactionBoundariesChangeReadRouting(): void
     {
         $writer = self::createStub(ConnectionInterface::class);

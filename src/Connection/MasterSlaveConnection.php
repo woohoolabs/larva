@@ -52,6 +52,11 @@ class MasterSlaveConnection implements ConnectionInterface
         return $this->masterConnection->execute($sql, $params);
     }
 
+    public function executeStatement(string $sql, array $params = []): int
+    {
+        return $this->masterConnection->executeStatement($sql, $params);
+    }
+
     public function beginTransaction(): bool
     {
         if (!$this->masterConnection->beginTransaction()) {

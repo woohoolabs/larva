@@ -29,6 +29,13 @@ interface ConnectionInterface
     /** @param array<mixed> $params */
     public function execute(string $sql, array $params = []): bool;
 
+    /**
+     * Execute a write and return the driver's affected row count. Failures throw an exception.
+     *
+     * @param array<mixed> $params
+     */
+    public function executeStatement(string $sql, array $params = []): int;
+
     public function beginTransaction(): bool;
 
     public function commit(): bool;

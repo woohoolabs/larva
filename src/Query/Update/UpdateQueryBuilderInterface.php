@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Update;
 
+use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
 use WoohooLabs\Larva\Query\DmlCommandBuilderInterface;
 
@@ -28,6 +29,8 @@ interface UpdateQueryBuilderInterface extends DmlCommandBuilderInterface
     public function where(ConditionBuilderInterface $where): UpdateQueryBuilderInterface;
 
     public function addWhereGroup(ConditionBuilderInterface $where, string $operator = "AND"): UpdateQueryBuilderInterface;
+
+    public function executeStatement(ConnectionInterface $connection): int;
 
     public function toQuery(): UpdateQueryInterface;
 }
