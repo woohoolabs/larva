@@ -37,6 +37,5 @@ interface InsertQueryBuilderInterface extends DmlCommandBuilderInterface
     #[NoDiscard]
     public function executeStatement(ConnectionInterface $connection): int;
 
-    #[NoDiscard]
     public function toQuery(): InsertQueryInterface;
 }

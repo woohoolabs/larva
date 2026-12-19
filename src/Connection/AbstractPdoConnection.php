@@ -34,7 +34,6 @@ abstract class AbstractPdoConnection implements ConnectionInterface
     private readonly DriverInterface $driver;
     private readonly Logger $logger;
 
-    #[NoDiscard]
     abstract protected function createDriver(): DriverInterface;
 
     /**
@@ -59,7 +58,6 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         $this->logger = new Logger($isLogging);
     }
 
-    #[NoDiscard]
     #[Override]
     public function fetchAll(string $sql, array $params = []): array
     {
@@ -68,7 +66,6 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $statement->fetchAll();
     }
 
-    #[NoDiscard]
     #[Override]
     public function fetch(string $sql, array $params = []): iterable
     {
@@ -83,7 +80,6 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         }
     }
 
-    #[NoDiscard]
     #[Override]
     public function fetchColumn(string $sql, array $params = []): mixed
     {
@@ -140,7 +136,6 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         }
     }
 
-    #[NoDiscard]
     #[Override]
     public function getLastInsertedId(?string $name = null): string
     {
@@ -154,14 +149,12 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $id;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getDriver(): DriverInterface
     {
         return $this->driver;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getLog(): array
     {
@@ -169,7 +162,6 @@ abstract class AbstractPdoConnection implements ConnectionInterface
     }
 
     /** @return TPdo */
-    #[NoDiscard]
     public function getPdo(): PDO
     {
         if ($this->pdo === null) {
@@ -185,7 +177,6 @@ abstract class AbstractPdoConnection implements ConnectionInterface
     }
 
     /** @return array<int, int|bool> */
-    #[NoDiscard]
     private function getDefaultAttributes(): array
     {
         return [

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Tests\Integration;
 
 use InvalidArgumentException;
-use NoDiscard;
 use Override;
 use PDO;
 use Pdo\Mysql;
@@ -46,7 +45,6 @@ final class MySqlTest extends TestCase
      * @param array<string>|null $modes
      * @param array<int, mixed> $options
      */
-    #[NoDiscard]
     private function connect(?array $modes = null, array $options = []): MySqlPdoConnection
     {
         $host = getenv("MYSQL_TEST_HOST");
@@ -72,7 +70,6 @@ final class MySqlTest extends TestCase
         self::assertSame(3, $connection->fetchColumn("SELECT 3"));
     }
 
-    #[NoDiscard]
     public static function prepareModes(): array
     {
         return [[false], [true]];
@@ -92,7 +89,6 @@ final class MySqlTest extends TestCase
         ], $connection->fetchAll("SELECT * FROM bindings ORDER BY flag"));
     }
 
-    #[NoDiscard]
     public static function foundRowsModes(): array
     {
         return [[false], [true]];

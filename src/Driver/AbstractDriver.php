@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Driver;
 
-use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Query\Delete\DeleteQueryInterface;
 use WoohooLabs\Larva\Query\Insert\InsertQueryInterface;
@@ -20,22 +19,16 @@ abstract class AbstractDriver implements DriverInterface
     private ?DeleteTranslatorInterface $deleteTranslator = null;
     private ?TruncateTranslatorInterface $truncateTranslator = null;
 
-    #[NoDiscard]
     abstract protected function createSelectTranslator(): SelectTranslatorInterface;
 
-    #[NoDiscard]
     abstract protected function createInsertTranslator(): InsertTranslatorInterface;
 
-    #[NoDiscard]
     abstract protected function createUpdateTranslator(): UpdateTranslatorInterface;
 
-    #[NoDiscard]
     abstract protected function createDeleteTranslator(): DeleteTranslatorInterface;
 
-    #[NoDiscard]
     abstract protected function createTruncateTranslator(): TruncateTranslatorInterface;
 
-    #[NoDiscard]
     #[Override]
     public function translateSelectQuery(SelectQueryInterface $query): TranslatedQuerySegment
     {
@@ -44,7 +37,6 @@ abstract class AbstractDriver implements DriverInterface
             ->translateSelectQuery($query);
     }
 
-    #[NoDiscard]
     #[Override]
     public function translateInsertQuery(InsertQueryInterface $query): TranslatedQuerySegment
     {
@@ -53,7 +45,6 @@ abstract class AbstractDriver implements DriverInterface
             ->translateInsertQuery($query);
     }
 
-    #[NoDiscard]
     #[Override]
     public function translateUpdateQuery(UpdateQueryInterface $query): TranslatedQuerySegment
     {
@@ -62,7 +53,6 @@ abstract class AbstractDriver implements DriverInterface
             ->translateUpdateQuery($query);
     }
 
-    #[NoDiscard]
     #[Override]
     public function translateDeleteQuery(DeleteQueryInterface $query): TranslatedQuerySegment
     {
@@ -71,7 +61,6 @@ abstract class AbstractDriver implements DriverInterface
             ->translateDeleteQuery($query);
     }
 
-    #[NoDiscard]
     #[Override]
     public function translateTruncateQuery(TruncateQueryInterface $query): TranslatedQuerySegment
     {
@@ -80,7 +69,6 @@ abstract class AbstractDriver implements DriverInterface
             ->translateTruncateQuery($query);
     }
 
-    #[NoDiscard]
     protected function getSelectTranslator(): SelectTranslatorInterface
     {
         if ($this->selectTranslator === null) {
@@ -90,7 +78,6 @@ abstract class AbstractDriver implements DriverInterface
         return $this->selectTranslator;
     }
 
-    #[NoDiscard]
     protected function getInsertTranslator(): InsertTranslatorInterface
     {
         if ($this->insertTranslator === null) {
@@ -100,7 +87,6 @@ abstract class AbstractDriver implements DriverInterface
         return $this->insertTranslator;
     }
 
-    #[NoDiscard]
     protected function getUpdateTranslator(): UpdateTranslatorInterface
     {
         if ($this->updateTranslator === null) {
@@ -110,7 +96,6 @@ abstract class AbstractDriver implements DriverInterface
         return $this->updateTranslator;
     }
 
-    #[NoDiscard]
     protected function getDeleteTranslator(): DeleteTranslatorInterface
     {
         if ($this->deleteTranslator === null) {
@@ -120,7 +105,6 @@ abstract class AbstractDriver implements DriverInterface
         return $this->deleteTranslator;
     }
 
-    #[NoDiscard]
     protected function getTruncateTranslator(): TruncateTranslatorInterface
     {
         if ($this->truncateTranslator === null) {

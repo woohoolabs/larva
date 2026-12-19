@@ -27,7 +27,6 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
     private array $duplicateKeyUpdates = [];
     private ?SelectQueryInterface $select = null;
 
-    #[NoDiscard]
     public static function create(): InsertQueryBuilderInterface
     {
         return new InsertQueryBuilder();
@@ -135,7 +134,6 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $connection->executeStatement($sql->getSql(), $sql->getParams());
     }
 
-    #[NoDiscard]
     #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
@@ -145,7 +143,6 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
             ->getSql();
     }
 
-    #[NoDiscard]
     #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
@@ -155,49 +152,42 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
             ->getParams();
     }
 
-    #[NoDiscard]
     #[Override]
     public function toQuery(): InsertQueryInterface
     {
         return $this;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getInto(): string
     {
         return $this->into;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getColumns(): array
     {
         return $this->columns;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getValues(): array
     {
         return $this->values;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getValuesAlias(): string
     {
         return $this->valuesAlias;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getDuplicateKeyUpdates(): array
     {
         return $this->duplicateKeyUpdates;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getSelect(): ?SelectQueryInterface
     {

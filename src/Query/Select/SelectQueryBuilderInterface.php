@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Select;
 
-use NoDiscard;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
 use WoohooLabs\Larva\Query\QueryBuilderInterface;
@@ -76,16 +75,12 @@ interface SelectQueryBuilderInterface extends QueryBuilderInterface
     public function offset(?int $offset): SelectQueryBuilderInterface;
 
     /** @return array<mixed> */
-    #[NoDiscard]
     public function fetchAll(ConnectionInterface $connection): array;
 
     /** @return iterable<mixed> */
-    #[NoDiscard]
     public function fetch(ConnectionInterface $connection): iterable;
 
-    #[NoDiscard]
     public function fetchColumn(ConnectionInterface $connection): mixed;
 
-    #[NoDiscard]
     public function toQuery(): SelectQueryInterface;
 }

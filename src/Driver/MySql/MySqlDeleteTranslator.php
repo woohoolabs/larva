@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Driver\MySql;
 
-use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Driver\AbstractQueryTranslator;
 use WoohooLabs\Larva\Driver\DeleteTranslatorInterface;
@@ -18,7 +17,6 @@ class MySqlDeleteTranslator extends AbstractQueryTranslator implements DeleteTra
     ) {
     }
 
-    #[NoDiscard]
     #[Override]
     public function translateDeleteQuery(DeleteQueryInterface $query): TranslatedQuerySegment
     {
@@ -33,7 +31,6 @@ class MySqlDeleteTranslator extends AbstractQueryTranslator implements DeleteTra
     /**
      * @return TranslatedQuerySegment[]
      */
-    #[NoDiscard]
     private function translateFrom(DeleteQueryInterface $query): array
     {
         $from = $query->getFrom();
@@ -46,7 +43,6 @@ class MySqlDeleteTranslator extends AbstractQueryTranslator implements DeleteTra
     /**
      * @return TranslatedQuerySegment[]
      */
-    #[NoDiscard]
     private function translateWhere(DeleteQueryInterface $query): array
     {
         $where = $query->getWhere();

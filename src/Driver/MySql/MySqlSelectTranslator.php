@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Driver\MySql;
 
 use InvalidArgumentException;
-use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Driver\AbstractQueryTranslator;
 use WoohooLabs\Larva\Driver\SelectTranslatorInterface;
@@ -25,7 +24,6 @@ use function strtoupper;
  */
 class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTranslatorInterface
 {
-    #[NoDiscard]
     #[Override]
     public function translateSelectQuery(SelectQueryInterface $query): TranslatedQuerySegment
     {
@@ -58,7 +56,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         return $result;
     }
 
-    #[NoDiscard]
     public function translateConditions(ConditionsInterface $conditions): TranslatedQuerySegment
     {
         $querySegment = new TranslatedQuerySegment();
@@ -108,7 +105,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
         return $querySegment;
     }
 
-    #[NoDiscard]
     private function translateSelect(SelectQueryInterface $query): TranslatedQuerySegment
     {
         $distinct = $query->isDistinct() ? " DISTINCT" : "";
@@ -148,7 +144,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
     /**
      * @return TranslatedQuerySegment[]
      */
-    #[NoDiscard]
     private function translateFrom(SelectQueryInterface $query): array
     {
         $from = $query->getFrom();
@@ -178,7 +173,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
     /**
      * @return TranslatedQuerySegment[]
      */
-    #[NoDiscard]
     private function translateJoins(SelectQueryInterface $query): array
     {
         $joins = $query->getJoins();
@@ -210,7 +204,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
     /**
      * @return TranslatedQuerySegment[]
      */
-    #[NoDiscard]
     private function translateWhere(SelectQueryInterface $query): array
     {
         $where = $query->getWhere();
@@ -229,7 +222,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
     /**
      * @return TranslatedQuerySegment[]
      */
-    #[NoDiscard]
     private function translateGroupBy(SelectQueryInterface $query): array
     {
         $groups = [];
@@ -248,7 +240,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
     /**
      * @return TranslatedQuerySegment[]
      */
-    #[NoDiscard]
     private function translateHaving(SelectQueryInterface $query): array
     {
         $having = $query->getHaving();
@@ -267,7 +258,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
     /**
      * @return TranslatedQuerySegment[]
      */
-    #[NoDiscard]
     private function translateOrderBy(SelectQueryInterface $query): array
     {
         if ($query->getOrderBy() === []) {
@@ -300,7 +290,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
     /**
      * @return TranslatedQuerySegment[]
      */
-    #[NoDiscard]
     private function translateLimit(SelectQueryInterface $query): array
     {
         if ($query->getLimit() === null) {
@@ -315,7 +304,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
     /**
      * @return TranslatedQuerySegment[]
      */
-    #[NoDiscard]
     private function translateOffset(SelectQueryInterface $query): array
     {
         if ($query->getOffset() === null) {
@@ -330,7 +318,6 @@ class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTra
     /**
      * @return TranslatedQuerySegment[]
      */
-    #[NoDiscard]
     private function translateLock(SelectQueryInterface $query): array
     {
         $lock = $query->getLock();

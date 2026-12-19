@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Condition;
 
-use NoDiscard;
 use WoohooLabs\Larva\Query\Select\SelectQueryInterface;
 
 /**
@@ -26,7 +25,6 @@ use WoohooLabs\Larva\Query\Select\SelectQueryInterface;
 interface ConditionsInterface
 {
     /** @return list<value-of<ConditionMap>> */
-    #[NoDiscard]
     public function getConditions(): array;
 
     public function addConditionGroup(ConditionBuilderInterface $conditions, string $operator = "AND"): void;

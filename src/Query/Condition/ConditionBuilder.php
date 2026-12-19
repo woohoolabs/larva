@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Condition;
 
-use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 
@@ -18,7 +17,6 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
     /** @var list<value-of<ConditionMap>> */
     private array $conditions = [];
 
-    #[NoDiscard]
     public static function create(): ConditionBuilderInterface
     {
         return new ConditionBuilder();
@@ -309,14 +307,12 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
-    #[NoDiscard]
     #[Override]
     public function toConditions(): ConditionsInterface
     {
         return $this;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getConditions(): array
     {

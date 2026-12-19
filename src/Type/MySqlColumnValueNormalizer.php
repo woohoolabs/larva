@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Type;
 
-use NoDiscard;
 use Override;
 
 use function is_string;
@@ -14,7 +13,6 @@ use function rtrim;
 class MySqlColumnValueNormalizer extends AbstractColumnValueNormalizer
 {
     /** MySQL TIME can also represent negative durations and durations over 24 hours. */
-    #[NoDiscard]
     #[Override]
     protected function normalizeTime(mixed $value): ?string
     {

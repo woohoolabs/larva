@@ -16,7 +16,6 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
     private string $from = "";
     private ?ConditionsInterface $where = null;
 
-    #[NoDiscard]
     public static function create(): DeleteQueryBuilderInterface
     {
         return new DeleteQueryBuilder();
@@ -80,7 +79,6 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
         return $connection->executeStatement($sql->getSql(), $sql->getParams());
     }
 
-    #[NoDiscard]
     #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
@@ -90,7 +88,6 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
             ->getSql();
     }
 
-    #[NoDiscard]
     #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
@@ -100,21 +97,18 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
             ->getParams();
     }
 
-    #[NoDiscard]
     #[Override]
     public function toQuery(): DeleteQueryInterface
     {
         return $this;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getFrom(): string
     {
         return $this->from;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getWhere(): ?ConditionsInterface
     {

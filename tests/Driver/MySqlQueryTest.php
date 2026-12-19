@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Tests\Driver;
 
 use InvalidArgumentException;
-use NoDiscard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
@@ -113,7 +112,6 @@ final class MySqlQueryTest extends TestCase
         );
     }
 
-    #[NoDiscard]
     public static function isLiterals(): array
     {
         return [[null, "NULL"], [true, "TRUE"], [false, "FALSE"], ["unknown", "UNKNOWN"], ["True", "TRUE"], ["null", "NULL"]];

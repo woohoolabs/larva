@@ -22,7 +22,6 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
     private array $values = [];
     private ?ConditionsInterface $where = null;
 
-    #[NoDiscard]
     public static function create(): UpdateQueryBuilderInterface
     {
         return new UpdateQueryBuilder();
@@ -136,7 +135,6 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $connection->executeStatement($sql->getSql(), $sql->getParams());
     }
 
-    #[NoDiscard]
     #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
@@ -146,7 +144,6 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
             ->getSql();
     }
 
-    #[NoDiscard]
     #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
@@ -156,28 +153,24 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
             ->getParams();
     }
 
-    #[NoDiscard]
     #[Override]
     public function toQuery(): UpdateQueryInterface
     {
         return $this;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getTable(): array
     {
         return $this->table;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getValues(): array
     {
         return $this->values;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getWhere(): ?ConditionsInterface
     {

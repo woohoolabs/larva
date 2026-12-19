@@ -20,6 +20,5 @@ interface DeleteQueryBuilderInterface extends DmlCommandBuilderInterface
     #[NoDiscard]
     public function executeStatement(ConnectionInterface $connection): int;
 
-    #[NoDiscard]
     public function toQuery(): DeleteQueryInterface;
 }

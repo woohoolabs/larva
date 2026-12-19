@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Driver\MySql;
 
-use NoDiscard;
 use WoohooLabs\Larva\Driver\TranslatedQuerySegment;
 use WoohooLabs\Larva\Query\Update\UpdateQueryInterface;
 
@@ -16,7 +15,6 @@ use function array_key_last;
 final class MySqlAssignments
 {
     /** @param list<Assignment> $values */
-    #[NoDiscard]
     public static function translate(string $clause, array $values): TranslatedQuerySegment
     {
         $result = new TranslatedQuerySegment($clause);

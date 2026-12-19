@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Connection;
 
-use NoDiscard;
-
 use function date;
 use function microtime;
 
@@ -22,7 +20,6 @@ class Logger
     ) {
     }
 
-    #[NoDiscard]
     public function getTime(): ?float
     {
         if ($this->isEnabled === false) {
@@ -49,13 +46,11 @@ class Logger
     }
 
     /** @return list<QueryLogEntry> */
-    #[NoDiscard]
     public function getLog(): array
     {
         return $this->log;
     }
 
-    #[NoDiscard]
     public function isEnabled(): bool
     {
         return $this->isEnabled;
