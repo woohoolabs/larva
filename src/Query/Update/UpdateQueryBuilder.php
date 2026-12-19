@@ -94,13 +94,22 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $this;
     }
 
-    public function execute(ConnectionInterface $connection): bool
+    public function execute(ConnectionInterface $connection): void
     {
         $sql = $connection
             ->getDriver()
             ->translateUpdateQuery($this);
 
-        return $connection->execute($sql->getSql(), $sql->getParams());
+        $connection->execute($sql->getSql(), $sql->getParams());
+    }
+
+    public function tryExecute(ConnectionInterface $connection): bool
+    {
+        $sql = $connection
+            ->getDriver()
+            ->translateUpdateQuery($this);
+
+        return $connection->tryExecute($sql->getSql(), $sql->getParams());
     }
 
     public function executeStatement(ConnectionInterface $connection): int

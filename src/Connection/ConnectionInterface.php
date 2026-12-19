@@ -28,8 +28,19 @@ interface ConnectionInterface
     /** @param array<mixed> $params */
     public function fetchColumn(string $sql, array $params = []): mixed;
 
-    /** @param array<mixed> $params */
-    public function execute(string $sql, array $params = []): bool;
+    /**
+     * Execute the statement or throw on failure, even in silent mode.
+     *
+     * @param array<mixed> $params
+     */
+    public function execute(string $sql, array $params = []): void;
+
+    /**
+     * Return false on database failure. A successful write affecting zero rows returns true.
+     *
+     * @param array<mixed> $params
+     */
+    public function tryExecute(string $sql, array $params = []): bool;
 
     /**
      * Execute a write and return the driver's affected row count. Failures throw an exception.
@@ -38,11 +49,14 @@ interface ConnectionInterface
      */
     public function executeStatement(string $sql, array $params = []): int;
 
-    public function beginTransaction(): bool;
+    /** Throw if the transaction cannot begin. */
+    public function beginTransaction(): void;
 
-    public function commit(): bool;
+    /** Throw if the transaction cannot be committed. */
+    public function commit(): void;
 
-    public function rollback(): bool;
+    /** Throw if the transaction cannot be rolled back. */
+    public function rollback(): void;
 
     public function getLastInsertedId(?string $name = null): string;
 

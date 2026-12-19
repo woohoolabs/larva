@@ -8,5 +8,7 @@ use WoohooLabs\Larva\Connection\ConnectionInterface;
 
 interface DmlCommandBuilderInterface extends QueryBuilderInterface
 {
-    public function execute(ConnectionInterface $connection): bool;
+    public function execute(ConnectionInterface $connection): void;
+
+    public function tryExecute(ConnectionInterface $connection): bool;
 }

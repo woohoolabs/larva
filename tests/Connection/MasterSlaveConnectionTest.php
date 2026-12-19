@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Tests\Connection;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Connection\MasterSlaveConnection;
 
@@ -45,35 +47,33 @@ final class MasterSlaveConnectionTest extends TestCase
         self::assertSame(2, $split->executeStatement($sql, [3]));
     }
 
-    public function testOnlySuccessfulTransactionBoundariesChangeReadRouting(): void
+    /** @param "beginTransaction"|"commit"|"rollback" $operation */
+    #[TestWith(["beginTransaction", "reader"])]
+    #[TestWith(["commit", "writer"])]
+    #[TestWith(["rollback", "writer"])]
+    public function testFailedTransactionOperationPreservesReadRouting(string $operation, string $expected): void
     {
         $writer = self::createStub(ConnectionInterface::class);
         $reader = self::createStub(ConnectionInterface::class);
-        $writer
-            ->method("beginTransaction")
-            ->willReturn(false, true);
-        $writer
-            ->method("commit")
-            ->willReturn(false);
-        $writer
-            ->method("rollback")
-            ->willReturn(false, true);
-        $writer
-            ->method("fetchColumn")
-            ->willReturn("writer");
-        $reader
-            ->method("fetchColumn")
-            ->willReturn("reader");
+        $failure = new RuntimeException("Transaction failed.");
+        $writer->method($operation)->willThrowException($failure);
+        $writer->method("fetchColumn")->willReturn("writer");
+        $reader->method("fetchColumn")->willReturn("reader");
         $split = new MasterSlaveConnection($writer, $reader);
+        if ($operation !== "beginTransaction") {
+            $split->beginTransaction();
+        }
 
-        self::assertFalse($split->beginTransaction());
-        self::assertSame("reader", $split->fetchColumn("SELECT 1"));
-        self::assertTrue($split->beginTransaction());
-        self::assertFalse($split->commit());
-        self::assertSame("writer", $split->fetchColumn("SELECT 1"));
-        self::assertFalse($split->rollback());
-        self::assertSame("writer", $split->fetchColumn("SELECT 1"));
-        self::assertTrue($split->rollback());
-        self::assertSame("reader", $split->fetchColumn("SELECT 1"));
+        try {
+            match ($operation) {
+                "beginTransaction" => $split->beginTransaction(),
+                "commit" => $split->commit(),
+                "rollback" => $split->rollback(),
+            };
+            self::fail("A failed transaction operation must throw.");
+        } catch (RuntimeException $exception) {
+            self::assertSame($failure, $exception);
+            self::assertSame($expected, $split->fetchColumn("SELECT 1"));
+        }
     }
 }

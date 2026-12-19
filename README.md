@@ -118,9 +118,19 @@ Pass `null`, `true` or `false` to `is()` and `isNot()`. The strings `NULL`,
 
 ### Count affected rows
 
-Use `execute()` for a boolean success flag. Use `executeStatement()` on a
-connection or an INSERT, UPDATE or DELETE builder when you need the number
-of affected rows. Both methods execute the write. Call only one of them.
+Choose one method per write on the connection or command builder.
+
+- `execute(): void` throws on failure, including in PDO silent mode. It preserves
+  driver exceptions so callers can distinguish duplicate keys from other errors.
+- `tryExecute(): bool` returns false on database failure, including a PDO exception.
+  It returns true even if no rows matched. Invalid builder arguments still throw.
+- `executeStatement(): int` returns the row count for INSERT, UPDATE and DELETE.
+  Failures throw. Use the count when the number of matches matters.
+
+`beginTransaction()`, `commit()` and `rollback()` return `void`. A driver
+exception propagates unchanged. A `false` result from PDO raises a
+`RuntimeException`, including in silent mode. A split connection changes
+its read routing only after the transaction operation succeeds.
 
 ```php
 $affectedRows = UpdateQueryBuilder::create()

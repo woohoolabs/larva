@@ -7,6 +7,7 @@ namespace WoohooLabs\Larva\Tests\Integration;
 use InvalidArgumentException;
 use PDO;
 use Pdo\Mysql;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -148,7 +149,7 @@ final class MySqlTest extends TestCase
         self::assertSame(1, $connection->executeStatement($sql, $params));
         self::assertSame(0, $connection->executeStatement($sql, $params));
         self::assertCount(4, $connection->getLog());
-        self::assertTrue($connection->execute($sql, $params));
+        $connection->execute($sql, $params);
         self::assertSame(2, $connection->fetchColumn("SELECT version FROM documents WHERE id = 1"));
     }
 
@@ -176,7 +177,7 @@ final class MySqlTest extends TestCase
         self::assertSame(2, $update->executeStatement($this->connection));
         self::assertSame(1, $delete->executeStatement($this->connection));
         self::assertSame(0, $delete->executeStatement($this->connection));
-        self::assertTrue($delete->execute($this->connection));
+        $delete->execute($this->connection);
     }
 
     #[DataProvider("prepareModes")]
@@ -188,6 +189,12 @@ final class MySqlTest extends TestCase
         $connection->executeStatement("INSERT INTO missing_table (id) VALUES (?)", [1]);
     }
 
+    public function testCommitWithoutATransactionPropagatesTheDriverException(): void
+    {
+        $this->expectException(PDOException::class);
+        $this->connection->commit();
+    }
+
     public function testReadsStayOnWriterUntilTransactionEnds(): void
     {
         $writer = $this->connect();
@@ -197,15 +204,15 @@ final class MySqlTest extends TestCase
         $split = new MasterSlaveConnection($writer, $reader);
 
         self::assertSame("reader", $split->fetchColumn("SELECT @side"));
-        self::assertTrue($split->beginTransaction());
+        $split->beginTransaction();
         self::assertSame("writer", $split->fetchColumn("SELECT @side"));
         self::assertSame([["side" => "writer"]], $split->fetchAll("SELECT @side AS side"));
         self::assertSame([["side" => "writer"]], iterator_to_array($split->fetch("SELECT @side AS side")));
-        self::assertTrue($split->commit());
+        $split->commit();
         self::assertSame("reader", $split->fetchColumn("SELECT @side"));
 
-        self::assertTrue($split->beginTransaction());
-        self::assertTrue($split->rollback());
+        $split->beginTransaction();
+        $split->rollback();
         self::assertSame("reader", $split->fetchColumn("SELECT @side"));
     }
 
@@ -288,16 +295,12 @@ final class MySqlTest extends TestCase
                 ConditionBuilder::create()
                     ->columnToValue("id", "=", 1)
             );
-        self::assertTrue(
-            (clone $insert)
-                ->select($source)
-                ->execute($this->connection)
-        );
-        self::assertTrue(
-            (clone $insert)
-                ->multipleValues([[2, "two"], [3, "three"]])
-                ->execute($this->connection)
-        );
+        (clone $insert)
+            ->select($source)
+            ->execute($this->connection);
+        (clone $insert)
+            ->multipleValues([[2, "two"], [3, "three"]])
+            ->execute($this->connection);
         self::assertSame(["one", "two", "three"], array_column($this->connection->fetchAll("SELECT label FROM copied ORDER BY id"), "label"));
 
         $this->expectException(InvalidArgumentException::class);
@@ -343,14 +346,12 @@ final class MySqlTest extends TestCase
         $update = UpdateQueryBuilder::create()
             ->table("items")
             ->setValue("flag", false);
-        self::assertTrue(
-            $update
-                ->where(
-                    ConditionBuilder::create()
-                        ->inValues("id", [])
-                )
-                ->execute($this->connection)
-        );
+        $update
+            ->where(
+                ConditionBuilder::create()
+                    ->inValues("id", [])
+            )
+            ->execute($this->connection);
         self::assertSame(1, $this->connection->fetchColumn("SELECT flag FROM items WHERE id = 1"));
         $this->expectException(InvalidArgumentException::class);
         $update
@@ -413,10 +414,35 @@ final class MySqlTest extends TestCase
     }
 
     #[DataProvider("prepareModes")]
+    public function testSilentWriteFailureStillThrowsUnlessExplicitlyHandled(bool $emulate): void
+    {
+        $connection = $this->connect(options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT, PDO::ATTR_EMULATE_PREPARES => $emulate]);
+        $sql = "INSERT INTO missing_table (id) VALUES (?)";
+        self::assertFalse($connection->tryExecute($sql, [1]));
+
+        $this->expectException(RuntimeException::class);
+        $connection->execute($sql, [1]);
+    }
+
+    public function testSplitWriterPreservesExceptionsAndOffersExplicitFailureHandling(): void
+    {
+        $connection = new MasterSlaveConnection($this->connection, $this->connect());
+        $sql = "INSERT INTO items (id, label) VALUES (?, ?)";
+        $connection->execute($sql, [4, "four"]);
+        self::assertTrue($connection->tryExecute("UPDATE items SET label = ? WHERE id = ?", ["missing", 99]));
+
+        $duplicate = InsertQueryBuilder::create()->into("items")->columns(["id", "label"])->values([4, "duplicate"]);
+        self::assertFalse($duplicate->tryExecute($connection));
+        self::assertSame("four", $this->connection->fetchColumn("SELECT label FROM items WHERE id = 4"));
+
+        $this->expectException(PDOException::class);
+        $duplicate->execute($connection);
+    }
+
+    #[DataProvider("prepareModes")]
     public function testReadErrorsRemainDistinguishableFromEmptyResultsInSilentMode(bool $emulate): void
     {
         $connection = $this->connect(options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT, PDO::ATTR_EMULATE_PREPARES => $emulate]);
-        self::assertFalse($connection->execute("INSERT INTO missing_table (id) VALUES (?)", [1]));
         $this->expectException(RuntimeException::class);
         $connection->fetchAll("SELECT id FROM missing_table");
     }
@@ -432,7 +458,7 @@ final class MySqlTest extends TestCase
                     ->columnToValue("id", "=", 1)
             );
 
-        self::assertTrue($query->execute($this->connection));
+        $query->execute($this->connection);
         self::assertSame("new label", $this->connection->fetchColumn("SELECT label FROM items WHERE id = 11 AND flag"));
     }
 
@@ -457,7 +483,7 @@ final class MySqlTest extends TestCase
                 ConditionBuilder::create()
                     ->raw("id = :id", ["id" => 1])
             );
-        self::assertTrue($update->execute($connection));
+        $update->execute($connection);
         self::assertSame([5, 0], array_column($connection->fetchAll("SELECT score FROM scores ORDER BY id"), "score"));
 
         $inner = SelectQueryBuilder::create()
@@ -504,7 +530,7 @@ final class MySqlTest extends TestCase
             ->valuesAlias("incoming")
             ->onDuplicateKeyUpdateExpression("label", "CONCAT(incoming.label, ?)", ["!"])
             ->onDuplicateKeyUpdate(["flag" => null]);
-        self::assertTrue($insert->execute($this->connection));
+        $insert->execute($this->connection);
 
         self::assertSame([
             ["id" => 1, "label" => "changed!", "flag" => null],
@@ -538,7 +564,7 @@ final class MySqlTest extends TestCase
                 ->columns(["id", "integration_id", "webhook_key"])
                 ->select($source)
                 ->onDuplicateKeyUpdateExpression("webhook_key", "requests.webhook_key")
-                ->execute($connection);
+                ->tryExecute($connection);
         };
 
         self::assertTrue($enqueue(10, 1, "first"));
@@ -557,17 +583,13 @@ final class MySqlTest extends TestCase
             ->into("items")
             ->columns(["id", "label", "flag"])
             ->onDuplicateKeyUpdate(["label" => "updated", "flag" => false]);
-        self::assertTrue(
-            (clone $insert)
-                ->values([4, "initial", true])
-                ->execute($this->connection)
-        );
+        (clone $insert)
+            ->values([4, "initial", true])
+            ->execute($this->connection);
         self::assertSame("initial", $this->connection->fetchColumn("SELECT label FROM items WHERE id = 4"));
-        self::assertTrue(
-            (clone $insert)
-                ->values([4, "ignored", true])
-                ->execute($this->connection)
-        );
+        (clone $insert)
+            ->values([4, "ignored", true])
+            ->execute($this->connection);
         self::assertSame([["label" => "updated", "flag" => 0]], $this->connection->fetchAll("SELECT label, flag FROM items WHERE id = 4"));
     }
 }

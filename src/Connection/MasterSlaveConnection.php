@@ -49,9 +49,14 @@ class MasterSlaveConnection implements ConnectionInterface
             ->fetchColumn($sql, $params);
     }
 
-    public function execute(string $sql, array $params = []): bool
+    public function execute(string $sql, array $params = []): void
     {
-        return $this->masterConnection->execute($sql, $params);
+        $this->masterConnection->execute($sql, $params);
+    }
+
+    public function tryExecute(string $sql, array $params = []): bool
+    {
+        return $this->masterConnection->tryExecute($sql, $params);
     }
 
     public function executeStatement(string $sql, array $params = []): int
@@ -59,34 +64,22 @@ class MasterSlaveConnection implements ConnectionInterface
         return $this->masterConnection->executeStatement($sql, $params);
     }
 
-    public function beginTransaction(): bool
+    public function beginTransaction(): void
     {
-        if (!$this->masterConnection->beginTransaction()) {
-            return false;
-        }
+        $this->masterConnection->beginTransaction();
         $this->inTransaction = true;
-
-        return true;
     }
 
-    public function commit(): bool
+    public function commit(): void
     {
-        if (!$this->masterConnection->commit()) {
-            return false;
-        }
+        $this->masterConnection->commit();
         $this->inTransaction = false;
-
-        return true;
     }
 
-    public function rollback(): bool
+    public function rollback(): void
     {
-        if (!$this->masterConnection->rollback()) {
-            return false;
-        }
+        $this->masterConnection->rollback();
         $this->inTransaction = false;
-
-        return true;
     }
 
     public function getLastInsertedId(?string $name = null): string

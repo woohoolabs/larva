@@ -6,6 +6,7 @@ namespace WoohooLabs\Larva\Connection;
 
 use Closure;
 use PDO;
+use PDOException;
 use PDOStatement;
 use RuntimeException;
 use WoohooLabs\Larva\Driver\DriverInterface;
@@ -82,13 +83,18 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $statement->fetchColumn();
     }
 
-    public function execute(string $sql, array $params = []): bool
+    public function execute(string $sql, array $params = []): void
     {
-        $statement = $this
-            ->getPdo()
-            ->prepare($sql);
+        $this->query($sql, $params);
+    }
 
-        return $statement !== false && $this->executePreparedStatement($statement, $sql, $params);
+    public function tryExecute(string $sql, array $params = []): bool
+    {
+        try {
+            return $this->tryQuery($sql, $params) !== false;
+        } catch (PDOException) {
+            return false;
+        }
     }
 
     public function executeStatement(string $sql, array $params = []): int
@@ -96,43 +102,25 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $this->query($sql, $params)->rowCount();
     }
 
-    public function beginTransaction(): bool
+    public function beginTransaction(): void
     {
-        return $this->executeSql(
-            "BEGIN",
-            [],
-            function (): bool {
-                return $this
-                    ->getPdo()
-                    ->beginTransaction();
-            }
-        );
+        if ($this->executeSql("BEGIN", [], fn (): bool => $this->getPdo()->beginTransaction()) === false) {
+            throw new RuntimeException("Failed to begin the transaction.");
+        }
     }
 
-    public function commit(): bool
+    public function commit(): void
     {
-        return $this->executeSql(
-            "COMMIT",
-            [],
-            function (): bool {
-                return $this
-                    ->getPdo()
-                    ->commit();
-            }
-        );
+        if ($this->executeSql("COMMIT", [], fn (): bool => $this->getPdo()->commit()) === false) {
+            throw new RuntimeException("Failed to commit the transaction.");
+        }
     }
 
-    public function rollback(): bool
+    public function rollback(): void
     {
-        return $this->executeSql(
-            "ROLLBACK",
-            [],
-            function (): bool {
-                return $this
-                    ->getPdo()
-                    ->rollBack();
-            }
-        );
+        if ($this->executeSql("ROLLBACK", [], fn (): bool => $this->getPdo()->rollBack()) === false) {
+            throw new RuntimeException("Failed to roll back the transaction.");
+        }
     }
 
     public function getLastInsertedId(?string $name = null): string
@@ -188,10 +176,8 @@ abstract class AbstractPdoConnection implements ConnectionInterface
     /** @param array<mixed> $params */
     private function query(string $sql, array $params): PDOStatement
     {
-        $statement = $this
-            ->getPdo()
-            ->prepare($sql);
-        if ($statement === false || !$this->executePreparedStatement($statement, $sql, $params)) {
+        $statement = $this->tryQuery($sql, $params);
+        if ($statement === false) {
             throw new RuntimeException("Failed to execute the query.");
         }
 
@@ -199,8 +185,13 @@ abstract class AbstractPdoConnection implements ConnectionInterface
     }
 
     /** @param array<mixed> $params */
-    private function executePreparedStatement(PDOStatement $statement, string $sql, array $params): bool
+    private function tryQuery(string $sql, array $params): PDOStatement|false
     {
+        $statement = $this->getPdo()->prepare($sql);
+        if ($statement === false) {
+            return false;
+        }
+
         foreach ($params as $key => $value) {
             if ($value === null) {
                 $bindType = PDO::PARAM_NULL;
@@ -218,18 +209,14 @@ abstract class AbstractPdoConnection implements ConnectionInterface
 
             $bindKey = is_string($key) ? $key : $key + 1;
 
-            if (!$statement->bindValue($bindKey, $value, $bindType)) {
+            if ($statement->bindValue($bindKey, $value, $bindType) === false) {
                 return false;
             }
         }
 
-        return $this->executeSql(
-            $sql,
-            $params,
-            static function () use ($statement): bool {
-                return $statement->execute();
-            }
-        );
+        $success = $this->executeSql($sql, $params, static fn (): bool => $statement->execute());
+
+        return $success ? $statement : false;
     }
 
     /**

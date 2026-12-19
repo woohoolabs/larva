@@ -22,13 +22,22 @@ class TruncateQueryBuilder implements TruncateQueryBuilderInterface, TruncateQue
         return $this;
     }
 
-    public function execute(ConnectionInterface $connection): bool
+    public function execute(ConnectionInterface $connection): void
     {
         $sql = $connection
             ->getDriver()
             ->translateTruncateQuery($this);
 
-        return $connection->execute($sql->getSql(), $sql->getParams());
+        $connection->execute($sql->getSql(), $sql->getParams());
+    }
+
+    public function tryExecute(ConnectionInterface $connection): bool
+    {
+        $sql = $connection
+            ->getDriver()
+            ->translateTruncateQuery($this);
+
+        return $connection->tryExecute($sql->getSql(), $sql->getParams());
     }
 
     public function getSql(ConnectionInterface $connection): string
