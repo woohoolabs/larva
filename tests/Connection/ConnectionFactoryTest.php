@@ -9,9 +9,35 @@ use PHPUnit\Framework\TestCase;
 use WoohooLabs\Larva\Connection\ConnectionFactory;
 use WoohooLabs\Larva\Connection\MasterSlaveConnection;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
+use WoohooLabs\Larva\Type\ColumnType;
+use WoohooLabs\Larva\Type\MySqlColumnValueNormalizer;
 
 class ConnectionFactoryTest extends TestCase
 {
+    public function testConnectionsUseTheirOwnNormalizerAndTheSplitConnectionUsesTheWriter(): void
+    {
+        $normalizer = new class extends MySqlColumnValueNormalizer {
+            protected function normalizeJson(mixed $value): ?string
+            {
+                return null;
+            }
+        };
+        $factory = new ConnectionFactory([
+            "reader" => ["driver" => "mysql"],
+            "writer" => ["driver" => "mysql", "columnValueNormalizer" => $normalizer],
+            "split" => ["driver" => "master-slave", "master" => "writer", "slaves" => ["reader"]],
+        ]);
+        $reader = $factory->createConnection("reader");
+        $writer = $factory->createConnection("writer");
+        $split = $factory->createConnection("split");
+
+        self::assertSame($normalizer, $writer->getColumnValueNormalizer());
+        self::assertSame($normalizer, $split->getColumnValueNormalizer());
+        self::assertTrue($reader->getColumnValueNormalizer()->isEquivalent(ColumnType::Json, "[1]", "[ 1 ]"));
+        self::assertFalse($normalizer->isEquivalent(ColumnType::Json, "[1]", "[ 1 ]"));
+        self::assertTrue($normalizer->isEquivalent(ColumnType::Time, "25:00:00", "25:00:00.0"));
+    }
+
     public function testCreateConnectionWhenEmpty(): void
     {
         $factory = new ConnectionFactory([]);

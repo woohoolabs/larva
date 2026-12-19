@@ -49,6 +49,41 @@ For example, `["ANSI_QUOTES"]` enables only that mode and `[]` disables all mode
 
 ## Advanced Usage
 
+### Comparing column values
+
+```php
+use WoohooLabs\Larva\Type\ColumnType;
+
+$normalizer = $connection->getColumnValueNormalizer();
+$normalizer->isEquivalent(ColumnType::Decimal, "7.5000", "7.5"); // true
+```
+
+Comparisons are symmetric. They leave bound parameters and fetched values
+unchanged. `Strict` uses strict PHP equality. SQL `NULL` is distinct from any
+non-null value. `NeverEquivalent` never compares equal, even for two nulls.
+
+- `Boolean` accepts the matching boolean, integer and string forms of zero and one.
+- `Integer` and `Decimal` compare signed integers and fixed-point strings
+  exactly, ignoring padding and insignificant zeros. Supply decimal strings
+  to avoid rounding. A PHP float never substitutes for a decimal string.
+- `Date`, `Time`, `DateTime` and `Timestamp` use calendar dates and local
+  times with up to six fractional digits. Trailing fractional zeros are
+  ignored. Keep the same session time zone throughout a unit of work.
+  MySQL `Time` also supports signed durations longer than a day.
+- `UuidString` ignores case in canonical hyphenated UUID strings. `Binary` compares
+  bytes exactly. Use `Binary` for UUIDs stored as raw bytes.
+- `Json` ignores object key order, whitespace between tokens and equivalent
+  string escapes. Array order, scalar types and the exact spelling of numbers
+  matter. Different strings with invalid JSON or duplicate keys cause a write.
+
+Pass `columnValueNormalizer` to `MySqlPdoConnection` or its factory settings
+to customize comparisons. Split connections use the writer's normalizer.
+Extend `MySqlColumnValueNormalizer` or `AbstractColumnValueNormalizer` and
+override only the relevant protected methods, for example `normalizeJson()`.
+Return a string comparison key or `null` when equivalence is uncertain.
+
+### Query builders
+
 Pass unquoted column names to `orderByAttribute()` and `groupBy()`. Both accept
 qualified names such as `s.id`. For SQL expressions, use `orderByExpression()`
 or `groupByExpression()`. Migrate calls such as `groupBy("YEAR(created_at)")`

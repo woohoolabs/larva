@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Connection;
 
 use WoohooLabs\Larva\Driver\DriverInterface;
+use WoohooLabs\Larva\Type\ColumnValueNormalizerInterface;
 
 /**
  * @phpstan-type QueryLogEntry array{time: string, duration: float|null, result: bool, sql: string, params: array<mixed>}
@@ -43,6 +44,8 @@ interface ConnectionInterface
     public function rollback(): bool;
 
     public function getLastInsertedId(?string $name = null): string;
+
+    public function getColumnValueNormalizer(): ColumnValueNormalizerInterface;
 
     public function getDriver(): DriverInterface;
 

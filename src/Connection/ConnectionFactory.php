@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Connection;
 
 use DomainException;
+use WoohooLabs\Larva\Type\ColumnValueNormalizerInterface;
+use WoohooLabs\Larva\Type\MySqlColumnValueNormalizer;
 
 use function count;
 use function in_array;
@@ -16,7 +18,7 @@ use function random_int;
  * @phpstan-type ConnectionConfig array{
  *     driver?: string, master?: mixed, slaves?: mixed, host?: string, port?: int, database?: string,
  *     user?: string, password?: string, charset?: string, collation?: string, modes?: array<string>|null,
- *     options?: array<int, mixed>, log?: bool
+ *     options?: array<int, mixed>, log?: bool, columnValueNormalizer?: ColumnValueNormalizerInterface
  * }
  */
 class ConnectionFactory
@@ -104,7 +106,8 @@ class ConnectionFactory
             $connection["collation"] ?? "utf8mb4_unicode_ci",
             $connection["modes"] ?? null,
             $connection["options"] ?? [],
-            $connection["log"] ?? false
+            $connection["log"] ?? false,
+            $connection["columnValueNormalizer"] ?? new MySqlColumnValueNormalizer()
         );
     }
 }

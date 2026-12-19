@@ -6,6 +6,7 @@ namespace WoohooLabs\Larva\Connection;
 
 use WoohooLabs\Larva\Driver\DriverInterface;
 use WoohooLabs\Larva\Driver\MasterSlaveDriver;
+use WoohooLabs\Larva\Type\ColumnValueNormalizerInterface;
 
 use function array_merge;
 
@@ -90,6 +91,11 @@ class MasterSlaveConnection implements ConnectionInterface
     public function getLastInsertedId(?string $name = null): string
     {
         return $this->masterConnection->getLastInsertedId($name);
+    }
+
+    public function getColumnValueNormalizer(): ColumnValueNormalizerInterface
+    {
+        return $this->masterConnection->getColumnValueNormalizer();
     }
 
     public function getDriver(): DriverInterface

@@ -7,6 +7,8 @@ namespace WoohooLabs\Larva\Connection;
 use Pdo\Mysql;
 use WoohooLabs\Larva\Driver\DriverInterface;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
+use WoohooLabs\Larva\Type\ColumnValueNormalizerInterface;
+use WoohooLabs\Larva\Type\MySqlColumnValueNormalizer;
 
 use function implode;
 
@@ -27,12 +29,18 @@ class MySqlPdoConnection extends AbstractPdoConnection
         string $collation = "utf8mb4_unicode_ci",
         ?array $modes = null,
         array $options = [],
-        bool $isLogging = false
+        bool $isLogging = false,
+        private readonly ColumnValueNormalizerInterface $columnValueNormalizer = new MySqlColumnValueNormalizer()
     ) {
         $dsn = "mysql:host=$host;dbname=$database;port=$port;charset=$charset";
         $options[Mysql::ATTR_INIT_COMMAND] = self::getInitCommand($charset, $collation, $modes);
 
         parent::__construct($dsn, $username, $password, $options, $isLogging, Mysql::class);
+    }
+
+    public function getColumnValueNormalizer(): ColumnValueNormalizerInterface
+    {
+        return $this->columnValueNormalizer;
     }
 
     protected function createDriver(): DriverInterface
