@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0 - 2026-12-19
 
 ADDED:
 
@@ -9,12 +9,6 @@ CHANGED:
 
 - **Breaking change.** `execute()` now returns `void` and throws on database failure even in silent mode. Custom connections and DML builders must implement both methods.
 - **Breaking change.** `ConnectionInterface::beginTransaction()`, `commit()` and `rollback()` return `void` and must throw on failure. Remove boolean checks and update custom connections and test doubles.
-
-REMOVED:
-
-DEPRECATED:
-
-FIXED:
 
 ## 0.10.0 - 2026-12-19
 
