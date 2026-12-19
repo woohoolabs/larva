@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Connection;
 
+use InvalidArgumentException;
 use Pdo\Mysql;
 use WoohooLabs\Larva\Driver\DriverInterface;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
+use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Larva\Type\ColumnValueNormalizerInterface;
 use WoohooLabs\Larva\Type\MySqlColumnValueNormalizer;
 
 use function implode;
+use function is_scalar;
 
 /** @extends AbstractPdoConnection<Mysql> */
 class MySqlPdoConnection extends AbstractPdoConnection
@@ -36,6 +39,29 @@ class MySqlPdoConnection extends AbstractPdoConnection
         $options[Mysql::ATTR_INIT_COMMAND] = self::getInitCommand($charset, $collation, $modes);
 
         parent::__construct($dsn, $username, $password, $options, $isLogging, Mysql::class);
+    }
+
+    public function getUpdateRowCountMode(): UpdateRowCountMode
+    {
+        // PDO reads this constructor option as an integer, including when supplied as a string.
+        $option = $this->settings["options"][Mysql::ATTR_FOUND_ROWS] ?? false;
+        if (is_scalar($option) === false) {
+            throw new InvalidArgumentException("ATTR_FOUND_ROWS requires a scalar option.");
+        }
+
+        return (int) $option === 0
+            ? UpdateRowCountMode::ChangedRows
+            : UpdateRowCountMode::MatchedRows;
+    }
+
+    public function fetchCurrentRows(SelectQueryBuilderInterface $query): array
+    {
+        // A locking read sees the current row under InnoDB repeatable read.
+        if ($query->toQuery()->getLock() === []) {
+            $query = (clone $query)->lockForShare();
+        }
+
+        return $query->fetchAll($this);
     }
 
     public function getColumnValueNormalizer(): ColumnValueNormalizerInterface

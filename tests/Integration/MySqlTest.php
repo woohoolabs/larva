@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use WoohooLabs\Larva\Connection\MasterSlaveConnection;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
+use WoohooLabs\Larva\Connection\UpdateRowCountMode;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Delete\DeleteQueryBuilder;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
@@ -20,6 +21,7 @@ use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Larva\Query\Update\UpdateQueryBuilder;
 
 use function array_column;
+use function array_key_last;
 use function explode;
 use function getenv;
 use function iterator_to_array;
@@ -87,6 +89,51 @@ final class MySqlTest extends TestCase
     public static function foundRowsModes(): array
     {
         return [[false], [true]];
+    }
+
+    #[DataProvider("foundRowsModes")]
+    public function testWriterReportsTheActualModeForUnchangedAndMissingUpdates(bool $foundRows): void
+    {
+        $writer = $this->connect(options: [Mysql::ATTR_FOUND_ROWS => $foundRows]);
+        $reader = $this->connect(options: [Mysql::ATTR_FOUND_ROWS => $foundRows === false]);
+        $split = new MasterSlaveConnection($writer, $reader);
+        $mode = $foundRows ? UpdateRowCountMode::MatchedRows : UpdateRowCountMode::ChangedRows;
+        self::assertSame($mode, $split->getUpdateRowCountMode());
+        self::assertSame([], $writer->getLog());
+        $writer->execute("CREATE TEMPORARY TABLE names (id INT PRIMARY KEY, label VARCHAR(32))");
+        $writer->execute("INSERT INTO names VALUES (1, 'a')");
+        $sql = "UPDATE names SET label = ? WHERE id = ?";
+        self::assertSame($foundRows ? 1 : 0, $split->executeStatement($sql, ["a", 1]));
+        self::assertSame(1, $split->executeStatement($sql, ["b", 1]));
+        self::assertSame(0, $split->executeStatement($sql, ["c", 2]));
+        self::assertSame([], $reader->getLog());
+    }
+
+    public function testRowCountModeFollowsNumericConnectionOptions(): void
+    {
+        self::assertSame(UpdateRowCountMode::MatchedRows, $this->connect(options: [Mysql::ATTR_FOUND_ROWS => 1])->getUpdateRowCountMode());
+        self::assertSame(UpdateRowCountMode::ChangedRows, $this->connect(options: [Mysql::ATTR_FOUND_ROWS => "0"])->getUpdateRowCountMode());
+        $this->expectException(InvalidArgumentException::class);
+        $this->connect(options: [Mysql::ATTR_FOUND_ROWS => []])->getUpdateRowCountMode();
+    }
+
+    public function testCurrentReadUsesTheWriterPreservesExplicitLocksAndLeavesTheBuilderReusable(): void
+    {
+        $reader = $this->connect();
+        $split = new MasterSlaveConnection($this->connection, $reader);
+        $query = SelectQueryBuilder::create()->selectColumn("id")->from("items")->orderByAttribute("id")->limit(1);
+        self::assertSame(UpdateRowCountMode::ChangedRows, $split->getUpdateRowCountMode());
+        self::assertSame([["id" => 1]], $split->fetchCurrentRows($query));
+        self::assertSame([], $query->toQuery()->getLock());
+        $log = $split->getLog();
+        self::assertNotSame([], $log);
+        self::assertStringContainsString("LOCK IN SHARE MODE", $log[array_key_last($log)]["sql"] ?? "");
+
+        self::assertSame([["id" => 1]], $split->fetchCurrentRows($query->lockForUpdate()));
+        $log = $split->getLog();
+        self::assertNotSame([], $log);
+        self::assertStringContainsString("FOR UPDATE", $log[array_key_last($log)]["sql"] ?? "");
+        self::assertSame([], $reader->getLog());
     }
 
     #[DataProvider("foundRowsModes")]

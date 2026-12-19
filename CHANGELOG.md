@@ -2,12 +2,13 @@
 
 ADDED:
 
+- Report the writer's UPDATE row count semantics via `getUpdateRowCountMode()`. Read current rows through `fetchCurrentRows()` with writer routing and database-specific locking.
 - Compare column values through `ConnectionInterface::getColumnValueNormalizer()`. MySQL connections accept a custom `columnValueNormalizer`. A split connection uses the writer's normalizer.
 - Override individual protected methods on `AbstractColumnValueNormalizer` for database-specific comparisons. Precise decimal and JSON comparisons preserve significant digits.
 
 CHANGED:
 
-- **Breaking change.** Connection implementations must expose a `ColumnValueNormalizerInterface`. Use `DefaultColumnValueNormalizer` for portable rules.
+- **Breaking change.** Connection implementations must provide `getUpdateRowCountMode()`, `fetchCurrentRows()` and `getColumnValueNormalizer()`. Use `DefaultColumnValueNormalizer` for portable rules.
 
 REMOVED:
 

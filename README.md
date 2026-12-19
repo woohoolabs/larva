@@ -145,6 +145,18 @@ the count from the executed PDO statement on the writer without another query.
 The driver and its options determine how unchanged rows and upserts count.
 A failed statement throws an exception even in PDO silent mode.
 
+For an ordinary UPDATE, `$connection->getUpdateRowCountMode()` reports
+whether the writer counts changed rows (`ChangedRows`) or matching rows
+(`MatchedRows`). MySQL defaults to the former. To count matches, pass
+`options: [Pdo\Mysql::ATTR_FOUND_ROWS => true]` when creating the connection.
+The choice affects every statement on that connection. Upsert counts have
+their own semantics.
+
+Use `$connection->fetchCurrentRows($selectBuilder)` to check the current
+state on the writer, for example after an ambiguous zero-row write in a
+transaction. MySQL uses a shared locking read unless the builder specifies
+a lock. The original builder is unchanged. For ordinary reads use `fetchAll()`.
+
 ### Insert or update on a duplicate key
 
 `onDuplicateKeyUpdate()` binds the values of an associative array to the

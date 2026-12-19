@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Connection;
 
 use WoohooLabs\Larva\Driver\DriverInterface;
+use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Larva\Type\ColumnValueNormalizerInterface;
 
 /**
@@ -44,6 +45,17 @@ interface ConnectionInterface
     public function rollback(): bool;
 
     public function getLastInsertedId(?string $name = null): string;
+
+    /** How the writer counts rows for an ordinary UPDATE, excluding upserts. */
+    public function getUpdateRowCountMode(): UpdateRowCountMode;
+
+    /**
+     * Read current rows on the writer, even when a transaction already has a read snapshot.
+     * Implementations must leave the supplied builder unchanged.
+     *
+     * @return array<mixed>
+     */
+    public function fetchCurrentRows(SelectQueryBuilderInterface $query): array;
 
     public function getColumnValueNormalizer(): ColumnValueNormalizerInterface;
 
