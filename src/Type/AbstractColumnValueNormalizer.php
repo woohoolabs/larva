@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Type;
 
 use JsonException;
+use NoDiscard;
 use Override;
 use stdClass;
 
@@ -31,6 +32,7 @@ use const SORT_STRING;
 
 abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInterface
 {
+    #[NoDiscard]
     #[Override]
     final public function isEquivalent(ColumnType $type, mixed $left, mixed $right): bool
     {
@@ -50,6 +52,7 @@ abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInt
     }
 
     /** Return a lossless comparison key, or null when equivalence is uncertain. */
+    #[NoDiscard]
     private function normalize(ColumnType $type, mixed $value): ?string
     {
         return match ($type) {
@@ -67,6 +70,7 @@ abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInt
         };
     }
 
+    #[NoDiscard]
     protected function normalizeBoolean(mixed $value): ?string
     {
         return match ($value) {
@@ -76,6 +80,7 @@ abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInt
         };
     }
 
+    #[NoDiscard]
     protected function normalizeInteger(mixed $value): ?string
     {
         if (is_int($value)) {
@@ -93,6 +98,7 @@ abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInt
         return str_starts_with($value, "-") ? "-" . $digits : $digits;
     }
 
+    #[NoDiscard]
     protected function normalizeDecimal(mixed $value): ?string
     {
         if (is_string($value) && preg_match('/^([+-]?[0-9]+)\.([0-9]+)$/D', $value, $parts) === 1) {
@@ -110,6 +116,7 @@ abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInt
         return $this->normalizeInteger($value);
     }
 
+    #[NoDiscard]
     protected function normalizeDate(mixed $value): ?string
     {
         if (is_string($value) === false || preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $value, $parts) !== 1) {
@@ -119,11 +126,13 @@ abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInt
         return checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]) ? $value : null;
     }
 
+    #[NoDiscard]
     protected function normalizeTime(mixed $value): ?string
     {
         return $this->normalizeClock($value);
     }
 
+    #[NoDiscard]
     private function normalizeClock(mixed $value): ?string
     {
         if (is_string($value) === false || preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]{1,6})?$/D', $value, $parts) !== 1) {
@@ -133,6 +142,7 @@ abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInt
         return substr($value, 0, 8) . rtrim($parts[1] ?? "", "0.");
     }
 
+    #[NoDiscard]
     protected function normalizeDateTime(mixed $value): ?string
     {
         if (is_string($value) === false || (($value[10] ?? "") !== " " && ($value[10] ?? "") !== "T")) {
@@ -145,11 +155,13 @@ abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInt
         return $date !== null && $time !== null ? $date . " " . $time : null;
     }
 
+    #[NoDiscard]
     protected function normalizeTimestamp(mixed $value): ?string
     {
         return $this->normalizeDateTime($value);
     }
 
+    #[NoDiscard]
     protected function normalizeUuidString(mixed $value): ?string
     {
         if (is_string($value) === false || preg_match('/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/iD', $value) !== 1) {
@@ -159,11 +171,13 @@ abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInt
         return strtolower($value);
     }
 
+    #[NoDiscard]
     protected function normalizeBinary(mixed $value): ?string
     {
         return is_string($value) ? $value : null;
     }
 
+    #[NoDiscard]
     protected function normalizeJson(mixed $value): ?string
     {
         if (is_string($value) === false || json_validate($value) === false) {
@@ -198,6 +212,7 @@ abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInt
         }
     }
 
+    #[NoDiscard]
     private function sortObjects(mixed $value, int &$keys): mixed
     {
         $object = $value instanceof stdClass;

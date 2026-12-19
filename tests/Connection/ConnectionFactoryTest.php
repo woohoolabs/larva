@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Tests\Connection;
 
 use DomainException;
+use NoDiscard;
 use Override;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Larva\Connection\ConnectionFactory;
@@ -18,6 +19,7 @@ class ConnectionFactoryTest extends TestCase
     public function testConnectionsUseTheirOwnNormalizerAndTheSplitConnectionUsesTheWriter(): void
     {
         $normalizer = new class extends MySqlColumnValueNormalizer {
+            #[NoDiscard]
             #[Override]
             protected function normalizeJson(mixed $value): ?string
             {
@@ -46,7 +48,7 @@ class ConnectionFactoryTest extends TestCase
 
         $this->expectException(DomainException::class);
 
-        $factory->createConnection("connection");
+        $_ = $factory->createConnection("connection");
     }
 
     public function testCreateConnectionWhenEmptyDriver(): void
@@ -59,7 +61,7 @@ class ConnectionFactoryTest extends TestCase
 
         $this->expectException(DomainException::class);
 
-        $factory->createConnection("connection");
+        $_ = $factory->createConnection("connection");
     }
 
     public function testCreateConnectionWhenNonexistentDriver(): void
@@ -74,7 +76,7 @@ class ConnectionFactoryTest extends TestCase
 
         $this->expectException(DomainException::class);
 
-        $factory->createConnection("connection");
+        $_ = $factory->createConnection("connection");
     }
 
     public function testCreateConnectionWhenMasterSlaveWithMissingMaster(): void
@@ -89,7 +91,7 @@ class ConnectionFactoryTest extends TestCase
 
         $this->expectException(DomainException::class);
 
-        $factory->createConnection("connection");
+        $_ = $factory->createConnection("connection");
     }
 
     public function testCreateConnectionWhenMasterSlaveWithMissingSlaves(): void
@@ -105,7 +107,7 @@ class ConnectionFactoryTest extends TestCase
 
         $this->expectException(DomainException::class);
 
-        $factory->createConnection("connection");
+        $_ = $factory->createConnection("connection");
     }
 
     public function testCreateConnectionWhenMasterSlaveWithEmptySlaves(): void
@@ -122,7 +124,7 @@ class ConnectionFactoryTest extends TestCase
 
         $this->expectException(DomainException::class);
 
-        $factory->createConnection("connection");
+        $_ = $factory->createConnection("connection");
     }
 
     public function testCreateConnectionWhenSlaveNameIsNotAString(): void
@@ -135,7 +137,7 @@ class ConnectionFactoryTest extends TestCase
         $this->expectException(DomainException::class);
         $this->expectExceptionMessage("Invalid slave connection name!");
 
-        $factory->createConnection("connection");
+        $_ = $factory->createConnection("connection");
     }
 
     public function testCreateConnectionWhenMasterSlaveWithSameMasterName(): void
@@ -154,7 +156,7 @@ class ConnectionFactoryTest extends TestCase
 
         $this->expectException(DomainException::class);
 
-        $factory->createConnection("connection");
+        $_ = $factory->createConnection("connection");
     }
 
     public function testCreateConnectionWhenMasterSlaveWithSameSlaveName(): void
@@ -173,7 +175,7 @@ class ConnectionFactoryTest extends TestCase
 
         $this->expectException(DomainException::class);
 
-        $factory->createConnection("connection");
+        $_ = $factory->createConnection("connection");
     }
 
     public function testCreateConnectionWhenMasterSlaveWithMissingMasterDefinition(): void
@@ -195,7 +197,7 @@ class ConnectionFactoryTest extends TestCase
 
         $this->expectException(DomainException::class);
 
-        $factory->createConnection("connection");
+        $_ = $factory->createConnection("connection");
     }
 
     public function testCreateConnectionWhenMasterSlaveWithMissingSlaveDefinition(): void
@@ -217,7 +219,7 @@ class ConnectionFactoryTest extends TestCase
 
         $this->expectException(DomainException::class);
 
-        $factory->createConnection("connection");
+        $_ = $factory->createConnection("connection");
     }
 
     public function testCreateConnectionWhenMasterSlave(): void

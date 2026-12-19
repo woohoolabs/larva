@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Tests\Integration;
 
 use InvalidArgumentException;
+use NoDiscard;
 use Override;
 use PDO;
 use Pdo\Mysql;
@@ -45,6 +46,7 @@ final class MySqlTest extends TestCase
      * @param array<string>|null $modes
      * @param array<int, mixed> $options
      */
+    #[NoDiscard]
     private function connect(?array $modes = null, array $options = []): MySqlPdoConnection
     {
         $host = getenv("MYSQL_TEST_HOST");
@@ -70,6 +72,7 @@ final class MySqlTest extends TestCase
         self::assertSame(3, $connection->fetchColumn("SELECT 3"));
     }
 
+    #[NoDiscard]
     public static function prepareModes(): array
     {
         return [[false], [true]];
@@ -89,6 +92,7 @@ final class MySqlTest extends TestCase
         ], $connection->fetchAll("SELECT * FROM bindings ORDER BY flag"));
     }
 
+    #[NoDiscard]
     public static function foundRowsModes(): array
     {
         return [[false], [true]];
@@ -117,7 +121,7 @@ final class MySqlTest extends TestCase
         self::assertSame(UpdateRowCountMode::MatchedRows, $this->connect(options: [Mysql::ATTR_FOUND_ROWS => 1])->getUpdateRowCountMode());
         self::assertSame(UpdateRowCountMode::ChangedRows, $this->connect(options: [Mysql::ATTR_FOUND_ROWS => "0"])->getUpdateRowCountMode());
         $this->expectException(InvalidArgumentException::class);
-        $this->connect(options: [Mysql::ATTR_FOUND_ROWS => []])->getUpdateRowCountMode();
+        $_ = $this->connect(options: [Mysql::ATTR_FOUND_ROWS => []])->getUpdateRowCountMode();
     }
 
     public function testCurrentReadUsesTheWriterPreservesExplicitLocksAndLeavesTheBuilderReusable(): void
@@ -188,7 +192,7 @@ final class MySqlTest extends TestCase
         $connection = $this->connect(options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT, PDO::ATTR_EMULATE_PREPARES => $emulate]);
 
         $this->expectException(RuntimeException::class);
-        $connection->executeStatement("INSERT INTO missing_table (id) VALUES (?)", [1]);
+        $_ = $connection->executeStatement("INSERT INTO missing_table (id) VALUES (?)", [1]);
     }
 
     public function testCommitWithoutATransactionPropagatesTheDriverException(): void
@@ -325,7 +329,7 @@ final class MySqlTest extends TestCase
             self::assertSame($expected, $query->fetchColumn($this->connection));
         }
         $this->expectException(InvalidArgumentException::class);
-        SelectQueryBuilder::create()
+        $_ = SelectQueryBuilder::create()
             ->where(
                 ConditionBuilder::create()
                     ->isNot("flag", "invalid")
@@ -446,7 +450,7 @@ final class MySqlTest extends TestCase
     {
         $connection = $this->connect(options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT, PDO::ATTR_EMULATE_PREPARES => $emulate]);
         $this->expectException(RuntimeException::class);
-        $connection->fetchAll("SELECT id FROM missing_table");
+        $_ = $connection->fetchAll("SELECT id FROM missing_table");
     }
 
     public function testRawUpdateAssignmentsKeepTheirParametersInOrder(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Driver\MySql;
 
 use InvalidArgumentException;
+use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Driver\AbstractQueryTranslator;
 use WoohooLabs\Larva\Driver\TranslatedQuerySegment;
@@ -18,6 +19,7 @@ class MySqlUpdateTranslator extends AbstractQueryTranslator implements UpdateTra
     ) {
     }
 
+    #[NoDiscard]
     #[Override]
     public function translateUpdateQuery(UpdateQueryInterface $query): TranslatedQuerySegment
     {
@@ -33,6 +35,7 @@ class MySqlUpdateTranslator extends AbstractQueryTranslator implements UpdateTra
     /**
      * @return TranslatedQuerySegment[]
      */
+    #[NoDiscard]
     private function translateTable(UpdateQueryInterface $query): array
     {
         $table = $query->getTable();
@@ -51,6 +54,7 @@ class MySqlUpdateTranslator extends AbstractQueryTranslator implements UpdateTra
     /**
      * @return TranslatedQuerySegment[]
      */
+    #[NoDiscard]
     private function translateValues(UpdateQueryInterface $query): array
     {
         return [MySqlAssignments::translate("SET", $query->getValues())];
@@ -59,6 +63,7 @@ class MySqlUpdateTranslator extends AbstractQueryTranslator implements UpdateTra
     /**
      * @return TranslatedQuerySegment[]
      */
+    #[NoDiscard]
     private function translateWhere(UpdateQueryInterface $query): array
     {
         $where = $query->getWhere();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Delete;
 
+use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
@@ -15,6 +16,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
     private string $from = "";
     private ?ConditionsInterface $where = null;
 
+    #[NoDiscard]
     public static function create(): DeleteQueryBuilderInterface
     {
         return new DeleteQueryBuilder();
@@ -56,6 +58,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
         $connection->execute($sql->getSql(), $sql->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function tryExecute(ConnectionInterface $connection): bool
     {
@@ -66,6 +69,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
         return $connection->tryExecute($sql->getSql(), $sql->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function executeStatement(ConnectionInterface $connection): int
     {
@@ -76,6 +80,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
         return $connection->executeStatement($sql->getSql(), $sql->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
@@ -85,6 +90,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
             ->getSql();
     }
 
+    #[NoDiscard]
     #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
@@ -94,18 +100,21 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
             ->getParams();
     }
 
+    #[NoDiscard]
     #[Override]
     public function toQuery(): DeleteQueryInterface
     {
         return $this;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getFrom(): string
     {
         return $this->from;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getWhere(): ?ConditionsInterface
     {

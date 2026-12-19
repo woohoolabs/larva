@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Condition;
 
+use NoDiscard;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 
 interface ConditionBuilderInterface
@@ -90,5 +91,6 @@ interface ConditionBuilderInterface
 
     public function operator(string $operator): ConditionBuilderInterface;
 
+    #[NoDiscard]
     public function toConditions(): ConditionsInterface;
 }

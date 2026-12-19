@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Connection;
 
 use DomainException;
+use NoDiscard;
 use WoohooLabs\Larva\Type\ColumnValueNormalizerInterface;
 use WoohooLabs\Larva\Type\MySqlColumnValueNormalizer;
 
@@ -23,6 +24,7 @@ use function random_int;
  */
 class ConnectionFactory
 {
+    #[NoDiscard]
     public static function createFromFile(string $path): ConnectionFactory
     {
         $config = require $path;
@@ -31,6 +33,7 @@ class ConnectionFactory
     }
 
     /** @param array<string, ConnectionConfig> $config */
+    #[NoDiscard]
     public static function createFromArray(array $config): ConnectionFactory
     {
         return new ConnectionFactory($config);
@@ -42,6 +45,7 @@ class ConnectionFactory
     ) {
     }
 
+    #[NoDiscard]
     public function createConnection(string $connectionName): ConnectionInterface
     {
         if (isset($this->config[$connectionName]) === false) {
@@ -67,6 +71,7 @@ class ConnectionFactory
     /**
      * @param array<string, mixed> $connection
      */
+    #[NoDiscard]
     private function createMasterSlaveConnectionFromArray(string $name, array $connection): MasterSlaveConnection
     {
         if (is_string($connection["master"] ?? null) === false) {
@@ -94,6 +99,7 @@ class ConnectionFactory
     }
 
     /** @param ConnectionConfig $connection */
+    #[NoDiscard]
     private function createMySqlConnectionFromArray(array $connection): MySqlPdoConnection
     {
         return new MySqlPdoConnection(

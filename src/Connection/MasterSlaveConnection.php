@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Connection;
 
+use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Driver\DriverInterface;
 use WoohooLabs\Larva\Driver\MasterSlaveDriver;
@@ -16,6 +17,7 @@ class MasterSlaveConnection implements ConnectionInterface
 {
     private bool $inTransaction = false;
 
+    #[NoDiscard]
     public static function create(
         ConnectionInterface $masterConnection,
         ConnectionInterface $slaveConnection
@@ -29,6 +31,7 @@ class MasterSlaveConnection implements ConnectionInterface
     ) {
     }
 
+    #[NoDiscard]
     #[Override]
     public function fetchAll(string $sql, array $params = []): array
     {
@@ -37,6 +40,7 @@ class MasterSlaveConnection implements ConnectionInterface
             ->fetchAll($sql, $params);
     }
 
+    #[NoDiscard]
     #[Override]
     public function fetch(string $sql, array $params = []): iterable
     {
@@ -45,6 +49,7 @@ class MasterSlaveConnection implements ConnectionInterface
             ->fetch($sql, $params);
     }
 
+    #[NoDiscard]
     #[Override]
     public function fetchColumn(string $sql, array $params = []): mixed
     {
@@ -59,12 +64,14 @@ class MasterSlaveConnection implements ConnectionInterface
         $this->masterConnection->execute($sql, $params);
     }
 
+    #[NoDiscard]
     #[Override]
     public function tryExecute(string $sql, array $params = []): bool
     {
         return $this->masterConnection->tryExecute($sql, $params);
     }
 
+    #[NoDiscard]
     #[Override]
     public function executeStatement(string $sql, array $params = []): int
     {
@@ -92,30 +99,35 @@ class MasterSlaveConnection implements ConnectionInterface
         $this->inTransaction = false;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getLastInsertedId(?string $name = null): string
     {
         return $this->masterConnection->getLastInsertedId($name);
     }
 
+    #[NoDiscard]
     #[Override]
     public function getUpdateRowCountMode(): UpdateRowCountMode
     {
         return $this->masterConnection->getUpdateRowCountMode();
     }
 
+    #[NoDiscard]
     #[Override]
     public function fetchCurrentRows(SelectQueryBuilderInterface $query): array
     {
         return $this->masterConnection->fetchCurrentRows($query);
     }
 
+    #[NoDiscard]
     #[Override]
     public function getColumnValueNormalizer(): ColumnValueNormalizerInterface
     {
         return $this->masterConnection->getColumnValueNormalizer();
     }
 
+    #[NoDiscard]
     #[Override]
     public function getDriver(): DriverInterface
     {
@@ -127,6 +139,7 @@ class MasterSlaveConnection implements ConnectionInterface
         );
     }
 
+    #[NoDiscard]
     #[Override]
     public function getLog(): array
     {
@@ -136,6 +149,7 @@ class MasterSlaveConnection implements ConnectionInterface
         return array_merge($masterConnectionLog, $slaveConnectionLog);
     }
 
+    #[NoDiscard]
     private function getReadConnection(): ConnectionInterface
     {
         return $this->inTransaction ? $this->masterConnection : $this->slaveConnection;

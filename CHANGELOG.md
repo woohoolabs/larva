@@ -2,6 +2,7 @@
 
 ADDED:
 
+- Mark queries and required results with `#[NoDiscard]`. PHP 8.5+ warns when callers discard these results. PHPStan also checks callers on PHP 8.4. Mark overrides with `#[Override]`.
 - Use `tryExecute()` for an explicit success flag on connections and DML builders. A statement that matches no rows still succeeds.
 
 CHANGED:

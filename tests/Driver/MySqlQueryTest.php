@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Tests\Driver;
 
 use InvalidArgumentException;
+use NoDiscard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
@@ -112,6 +113,7 @@ final class MySqlQueryTest extends TestCase
         );
     }
 
+    #[NoDiscard]
     public static function isLiterals(): array
     {
         return [[null, "NULL"], [true, "TRUE"], [false, "FALSE"], ["unknown", "UNKNOWN"], ["True", "TRUE"], ["null", "NULL"]];
@@ -153,7 +155,7 @@ final class MySqlQueryTest extends TestCase
             ->into("items")
             ->columns(["id"]);
         $this->expectException(InvalidArgumentException::class);
-        (new MySqlDriver())->translateInsertQuery($insert->toQuery());
+        $_ = (new MySqlDriver())->translateInsertQuery($insert->toQuery());
     }
 
     public function testMultiRowInsertBindsValuesInRowOrder(): void
@@ -218,7 +220,7 @@ final class MySqlQueryTest extends TestCase
             ->setValue("flag", false)
             ->where(ConditionBuilder::create());
         $this->expectException(InvalidArgumentException::class);
-        (new MySqlDriver())->translateUpdateQuery($update->toQuery());
+        $_ = (new MySqlDriver())->translateUpdateQuery($update->toQuery());
     }
 
     public function testConflictingNamedBindingsAreRejectedWhenMergingClauses(): void
@@ -231,7 +233,7 @@ final class MySqlQueryTest extends TestCase
                     ->raw("id = :value", [":value" => 7])
             );
         $this->expectException(InvalidArgumentException::class);
-        (new MySqlDriver())->translateUpdateQuery($query->toQuery());
+        $_ = (new MySqlDriver())->translateUpdateQuery($query->toQuery());
     }
 
     public function testInListKeysAreIndependentOfParameterNames(): void
@@ -298,7 +300,7 @@ final class MySqlQueryTest extends TestCase
                     ->selectValue(1)
             );
         $this->expectException(InvalidArgumentException::class);
-        (new MySqlDriver())->translateInsertQuery($insert->toQuery());
+        $_ = (new MySqlDriver())->translateInsertQuery($insert->toQuery());
     }
 
     public function testEmptyDuplicateKeyAssignmentsAreRejected(): void

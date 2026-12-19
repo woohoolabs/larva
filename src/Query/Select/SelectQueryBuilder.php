@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Select;
 
+use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
@@ -41,6 +42,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
     /** @var LockClause */
     private array $lock = [];
 
+    #[NoDiscard]
     public static function create(): SelectQueryBuilderInterface
     {
         return new SelectQueryBuilder();
@@ -321,6 +323,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[NoDiscard]
     #[Override]
     public function fetchAll(ConnectionInterface $connection): array
     {
@@ -331,6 +334,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $connection->fetchAll($query->getSql(), $query->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function fetch(ConnectionInterface $connection): iterable
     {
@@ -341,6 +345,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $connection->fetch($query->getSql(), $query->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function fetchColumn(ConnectionInterface $connection): mixed
     {
@@ -351,6 +356,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $connection->fetchColumn($query->getSql(), $query->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
@@ -360,6 +366,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
             ->getSql();
     }
 
+    #[NoDiscard]
     #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
@@ -369,24 +376,28 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
             ->getParams();
     }
 
+    #[NoDiscard]
     #[Override]
     public function toQuery(): SelectQueryInterface
     {
         return $this;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getSelectExpressions(): array
     {
         return $this->select;
     }
 
+    #[NoDiscard]
     #[Override]
     public function isDistinct(): bool
     {
         return $this->distinct;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getFrom(): array
     {
@@ -394,59 +405,69 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
     }
 
     /** @return array{} */
+    #[NoDiscard]
     public function getAggregate(): array
     {
         return $this->aggregate;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getJoins(): array
     {
         return $this->join;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getWhere(): ?ConditionsInterface
     {
         return $this->where;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getGroupBy(): array
     {
         return $this->groupBy;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getHaving(): ?ConditionsInterface
     {
         return $this->having;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getOrderBy(): array
     {
         return $this->orderBy;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getLimit(): ?int
     {
         return $this->limit;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getOffset(): ?int
     {
         return $this->offset;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getUnions(): array
     {
         return $this->unions;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getLock(): array
     {

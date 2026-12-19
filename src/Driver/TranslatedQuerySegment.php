@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Driver;
 
 use InvalidArgumentException;
+use NoDiscard;
 
 use function array_key_exists;
 use function is_bool;
@@ -31,12 +32,14 @@ class TranslatedQuerySegment
         $this->addParams($params);
     }
 
+    #[NoDiscard]
     public function getSql(): string
     {
         return $this->sql;
     }
 
     /** @return array<mixed> */
+    #[NoDiscard]
     public function getParams(): array
     {
         return $this->params;

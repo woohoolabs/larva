@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Connection;
 
 use InvalidArgumentException;
+use NoDiscard;
 use Override;
 use Pdo\Mysql;
 use WoohooLabs\Larva\Driver\DriverInterface;
@@ -42,6 +43,7 @@ class MySqlPdoConnection extends AbstractPdoConnection
         parent::__construct($dsn, $username, $password, $options, $isLogging, Mysql::class);
     }
 
+    #[NoDiscard]
     #[Override]
     public function getUpdateRowCountMode(): UpdateRowCountMode
     {
@@ -56,6 +58,7 @@ class MySqlPdoConnection extends AbstractPdoConnection
             : UpdateRowCountMode::MatchedRows;
     }
 
+    #[NoDiscard]
     #[Override]
     public function fetchCurrentRows(SelectQueryBuilderInterface $query): array
     {
@@ -67,12 +70,14 @@ class MySqlPdoConnection extends AbstractPdoConnection
         return $query->fetchAll($this);
     }
 
+    #[NoDiscard]
     #[Override]
     public function getColumnValueNormalizer(): ColumnValueNormalizerInterface
     {
         return $this->columnValueNormalizer;
     }
 
+    #[NoDiscard]
     #[Override]
     protected function createDriver(): DriverInterface
     {
@@ -80,6 +85,7 @@ class MySqlPdoConnection extends AbstractPdoConnection
     }
 
     /** @param array<string>|null $modes */
+    #[NoDiscard]
     private static function getInitCommand(string $charset, string $collation, ?array $modes): string
     {
         $modes ??= [

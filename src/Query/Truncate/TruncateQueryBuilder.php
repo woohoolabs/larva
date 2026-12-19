@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Truncate;
 
+use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 
@@ -11,6 +12,7 @@ class TruncateQueryBuilder implements TruncateQueryBuilderInterface, TruncateQue
 {
     private string $table = "";
 
+    #[NoDiscard]
     public static function create(): TruncateQueryBuilderInterface
     {
         return new TruncateQueryBuilder();
@@ -34,6 +36,7 @@ class TruncateQueryBuilder implements TruncateQueryBuilderInterface, TruncateQue
         $connection->execute($sql->getSql(), $sql->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function tryExecute(ConnectionInterface $connection): bool
     {
@@ -44,6 +47,7 @@ class TruncateQueryBuilder implements TruncateQueryBuilderInterface, TruncateQue
         return $connection->tryExecute($sql->getSql(), $sql->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
@@ -53,6 +57,7 @@ class TruncateQueryBuilder implements TruncateQueryBuilderInterface, TruncateQue
             ->getSql();
     }
 
+    #[NoDiscard]
     #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
@@ -62,12 +67,14 @@ class TruncateQueryBuilder implements TruncateQueryBuilderInterface, TruncateQue
             ->getParams();
     }
 
+    #[NoDiscard]
     #[Override]
     public function toQuery(): TruncateQueryInterface
     {
         return $this;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getTable(): string
     {

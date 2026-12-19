@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Insert;
 
+use NoDiscard;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\DmlCommandBuilderInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
@@ -33,7 +34,9 @@ interface InsertQueryBuilderInterface extends DmlCommandBuilderInterface
 
     public function select(SelectQueryBuilderInterface $select): InsertQueryBuilderInterface;
 
+    #[NoDiscard]
     public function executeStatement(ConnectionInterface $connection): int;
 
+    #[NoDiscard]
     public function toQuery(): InsertQueryInterface;
 }

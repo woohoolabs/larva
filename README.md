@@ -116,7 +116,7 @@ UpdateQueryBuilder::create()
 Pass `null`, `true` or `false` to `is()` and `isNot()`. The strings `NULL`,
 `TRUE`, `FALSE` and `UNKNOWN` are also accepted, regardless of case.
 
-### Count affected rows
+### Executing writes and counting rows
 
 Choose one method per write on the connection or command builder.
 
@@ -131,6 +131,11 @@ Choose one method per write on the connection or command builder.
 exception propagates unchanged. A `false` result from PDO raises a
 `RuntimeException`, including in silent mode. A split connection changes
 its read routing only after the transaction operation succeeds.
+
+Check the results of `tryExecute()` and `executeStatement()`. Both carry
+`#[NoDiscard]` on the interfaces and implementations. PHPStan checks ignored
+calls, and PHP 8.5+ warns at runtime.
+The library still supports PHP 8.4.
 
 ```php
 $affectedRows = UpdateQueryBuilder::create()

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Select;
 
+use NoDiscard;
 use WoohooLabs\Larva\Query\Condition\ConditionsInterface;
 
 /**
@@ -20,33 +21,45 @@ use WoohooLabs\Larva\Query\Condition\ConditionsInterface;
 interface SelectQueryInterface
 {
     /** @return list<SelectExpression> */
+    #[NoDiscard]
     public function getSelectExpressions(): array;
 
+    #[NoDiscard]
     public function isDistinct(): bool;
 
     /** @return FromClause */
+    #[NoDiscard]
     public function getFrom(): array;
 
     /** @return list<JoinClause> */
+    #[NoDiscard]
     public function getJoins(): array;
 
+    #[NoDiscard]
     public function getWhere(): ?ConditionsInterface;
 
     /** @return list<string|array{expression: string}> */
+    #[NoDiscard]
     public function getGroupBy(): array;
 
+    #[NoDiscard]
     public function getHaving(): ?ConditionsInterface;
 
     /** @return list<OrderByClause> */
+    #[NoDiscard]
     public function getOrderBy(): array;
 
     /** @return LockClause */
+    #[NoDiscard]
     public function getLock(): array;
 
+    #[NoDiscard]
     public function getLimit(): ?int;
 
+    #[NoDiscard]
     public function getOffset(): ?int;
 
     /** @return list<array{query: SelectQueryInterface, distinct: bool}> */
+    #[NoDiscard]
     public function getUnions(): array;
 }

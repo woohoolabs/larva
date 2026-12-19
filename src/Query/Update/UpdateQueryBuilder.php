@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Update;
 
+use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
@@ -21,6 +22,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
     private array $values = [];
     private ?ConditionsInterface $where = null;
 
+    #[NoDiscard]
     public static function create(): UpdateQueryBuilderInterface
     {
         return new UpdateQueryBuilder();
@@ -112,6 +114,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         $connection->execute($sql->getSql(), $sql->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function tryExecute(ConnectionInterface $connection): bool
     {
@@ -122,6 +125,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $connection->tryExecute($sql->getSql(), $sql->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function executeStatement(ConnectionInterface $connection): int
     {
@@ -132,6 +136,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $connection->executeStatement($sql->getSql(), $sql->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
@@ -141,6 +146,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
             ->getSql();
     }
 
+    #[NoDiscard]
     #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
@@ -150,24 +156,28 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
             ->getParams();
     }
 
+    #[NoDiscard]
     #[Override]
     public function toQuery(): UpdateQueryInterface
     {
         return $this;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getTable(): array
     {
         return $this->table;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getValues(): array
     {
         return $this->values;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getWhere(): ?ConditionsInterface
     {

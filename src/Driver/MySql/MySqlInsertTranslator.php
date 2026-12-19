@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Driver\MySql;
 
 use InvalidArgumentException;
+use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Driver\AbstractQueryTranslator;
 use WoohooLabs\Larva\Driver\InsertTranslatorInterface;
@@ -24,6 +25,7 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
     ) {
     }
 
+    #[NoDiscard]
     #[Override]
     public function translateInsertQuery(InsertQueryInterface $query): TranslatedQuerySegment
     {
@@ -40,6 +42,7 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
     /**
      * @return TranslatedQuerySegment[]
      */
+    #[NoDiscard]
     private function translateInto(InsertQueryInterface $query): array
     {
         $into = $query->getInto();
@@ -58,6 +61,7 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
     /**
      * @return TranslatedQuerySegment[]
      */
+    #[NoDiscard]
     private function translateValues(InsertQueryInterface $query): array
     {
         $rows = $query->getValues();
@@ -101,6 +105,7 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
     /**
      * @return TranslatedQuerySegment[]
      */
+    #[NoDiscard]
     private function translateSelect(InsertQueryInterface $query): array
     {
         $select = $query->getSelect();
@@ -117,6 +122,7 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
     /**
      * @return TranslatedQuerySegment[]
      */
+    #[NoDiscard]
     private function translateDuplicateKeyUpdates(InsertQueryInterface $query): array
     {
         $updates = $query->getDuplicateKeyUpdates();

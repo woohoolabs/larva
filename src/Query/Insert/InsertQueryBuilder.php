@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Query\Insert;
 
 use InvalidArgumentException;
+use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
@@ -26,6 +27,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
     private array $duplicateKeyUpdates = [];
     private ?SelectQueryInterface $select = null;
 
+    #[NoDiscard]
     public static function create(): InsertQueryBuilderInterface
     {
         return new InsertQueryBuilder();
@@ -111,6 +113,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         $connection->execute($sql->getSql(), $sql->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function tryExecute(ConnectionInterface $connection): bool
     {
@@ -121,6 +124,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $connection->tryExecute($sql->getSql(), $sql->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function executeStatement(ConnectionInterface $connection): int
     {
@@ -131,6 +135,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $connection->executeStatement($sql->getSql(), $sql->getParams());
     }
 
+    #[NoDiscard]
     #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
@@ -140,6 +145,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
             ->getSql();
     }
 
+    #[NoDiscard]
     #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
@@ -149,42 +155,49 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
             ->getParams();
     }
 
+    #[NoDiscard]
     #[Override]
     public function toQuery(): InsertQueryInterface
     {
         return $this;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getInto(): string
     {
         return $this->into;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getColumns(): array
     {
         return $this->columns;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getValues(): array
     {
         return $this->values;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getValuesAlias(): string
     {
         return $this->valuesAlias;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getDuplicateKeyUpdates(): array
     {
         return $this->duplicateKeyUpdates;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getSelect(): ?SelectQueryInterface
     {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Connection;
 
 use Closure;
+use NoDiscard;
 use Override;
 use PDO;
 use PDOException;
@@ -33,6 +34,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
     private readonly DriverInterface $driver;
     private readonly Logger $logger;
 
+    #[NoDiscard]
     abstract protected function createDriver(): DriverInterface;
 
     /**
@@ -57,6 +59,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         $this->logger = new Logger($isLogging);
     }
 
+    #[NoDiscard]
     #[Override]
     public function fetchAll(string $sql, array $params = []): array
     {
@@ -65,6 +68,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $statement->fetchAll();
     }
 
+    #[NoDiscard]
     #[Override]
     public function fetch(string $sql, array $params = []): iterable
     {
@@ -79,6 +83,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         }
     }
 
+    #[NoDiscard]
     #[Override]
     public function fetchColumn(string $sql, array $params = []): mixed
     {
@@ -93,6 +98,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         $this->query($sql, $params);
     }
 
+    #[NoDiscard]
     #[Override]
     public function tryExecute(string $sql, array $params = []): bool
     {
@@ -103,6 +109,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         }
     }
 
+    #[NoDiscard]
     #[Override]
     public function executeStatement(string $sql, array $params = []): int
     {
@@ -133,6 +140,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         }
     }
 
+    #[NoDiscard]
     #[Override]
     public function getLastInsertedId(?string $name = null): string
     {
@@ -146,12 +154,14 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $id;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getDriver(): DriverInterface
     {
         return $this->driver;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getLog(): array
     {
@@ -159,6 +169,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
     }
 
     /** @return TPdo */
+    #[NoDiscard]
     public function getPdo(): PDO
     {
         if ($this->pdo === null) {
@@ -174,6 +185,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
     }
 
     /** @return array<int, int|bool> */
+    #[NoDiscard]
     private function getDefaultAttributes(): array
     {
         return [
@@ -198,6 +210,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
     }
 
     /** @param array<mixed> $params */
+    #[NoDiscard]
     private function tryQuery(string $sql, array $params): PDOStatement|false
     {
         $statement = $this->getPdo()->prepare($sql);
@@ -236,6 +249,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
      * @param Closure(): bool $query
      * @param array<mixed> $params
      */
+    #[NoDiscard]
     private function executeSql(string $sql, array $params, Closure $query): bool
     {
         $t1 = $this->logger->getTime();
