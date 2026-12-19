@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Connection;
 
 use InvalidArgumentException;
+use Override;
 use Pdo\Mysql;
 use WoohooLabs\Larva\Driver\DriverInterface;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
@@ -41,6 +42,7 @@ class MySqlPdoConnection extends AbstractPdoConnection
         parent::__construct($dsn, $username, $password, $options, $isLogging, Mysql::class);
     }
 
+    #[Override]
     public function getUpdateRowCountMode(): UpdateRowCountMode
     {
         // PDO reads this constructor option as an integer, including when supplied as a string.
@@ -54,6 +56,7 @@ class MySqlPdoConnection extends AbstractPdoConnection
             : UpdateRowCountMode::MatchedRows;
     }
 
+    #[Override]
     public function fetchCurrentRows(SelectQueryBuilderInterface $query): array
     {
         // A locking read sees the current row under InnoDB repeatable read.
@@ -64,11 +67,13 @@ class MySqlPdoConnection extends AbstractPdoConnection
         return $query->fetchAll($this);
     }
 
+    #[Override]
     public function getColumnValueNormalizer(): ColumnValueNormalizerInterface
     {
         return $this->columnValueNormalizer;
     }
 
+    #[Override]
     protected function createDriver(): DriverInterface
     {
         return new MySqlDriver();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Tests\Connection;
 
 use DomainException;
+use Override;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Larva\Connection\ConnectionFactory;
 use WoohooLabs\Larva\Connection\MasterSlaveConnection;
@@ -17,6 +18,7 @@ class ConnectionFactoryTest extends TestCase
     public function testConnectionsUseTheirOwnNormalizerAndTheSplitConnectionUsesTheWriter(): void
     {
         $normalizer = new class extends MySqlColumnValueNormalizer {
+            #[Override]
             protected function normalizeJson(mixed $value): ?string
             {
                 return null;

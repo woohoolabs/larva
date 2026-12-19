@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Driver\MySql;
 
+use Override;
 use WoohooLabs\Larva\Driver\AbstractQueryTranslator;
 use WoohooLabs\Larva\Driver\DeleteTranslatorInterface;
 use WoohooLabs\Larva\Driver\TranslatedQuerySegment;
@@ -16,6 +17,7 @@ class MySqlDeleteTranslator extends AbstractQueryTranslator implements DeleteTra
     ) {
     }
 
+    #[Override]
     public function translateDeleteQuery(DeleteQueryInterface $query): TranslatedQuerySegment
     {
         return $this->compileTranslatedClauses(

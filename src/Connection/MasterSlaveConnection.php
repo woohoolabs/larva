@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Connection;
 
+use Override;
 use WoohooLabs\Larva\Driver\DriverInterface;
 use WoohooLabs\Larva\Driver\MasterSlaveDriver;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
@@ -28,6 +29,7 @@ class MasterSlaveConnection implements ConnectionInterface
     ) {
     }
 
+    #[Override]
     public function fetchAll(string $sql, array $params = []): array
     {
         return $this
@@ -35,6 +37,7 @@ class MasterSlaveConnection implements ConnectionInterface
             ->fetchAll($sql, $params);
     }
 
+    #[Override]
     public function fetch(string $sql, array $params = []): iterable
     {
         return $this
@@ -42,6 +45,7 @@ class MasterSlaveConnection implements ConnectionInterface
             ->fetch($sql, $params);
     }
 
+    #[Override]
     public function fetchColumn(string $sql, array $params = []): mixed
     {
         return $this
@@ -49,59 +53,70 @@ class MasterSlaveConnection implements ConnectionInterface
             ->fetchColumn($sql, $params);
     }
 
+    #[Override]
     public function execute(string $sql, array $params = []): void
     {
         $this->masterConnection->execute($sql, $params);
     }
 
+    #[Override]
     public function tryExecute(string $sql, array $params = []): bool
     {
         return $this->masterConnection->tryExecute($sql, $params);
     }
 
+    #[Override]
     public function executeStatement(string $sql, array $params = []): int
     {
         return $this->masterConnection->executeStatement($sql, $params);
     }
 
+    #[Override]
     public function beginTransaction(): void
     {
         $this->masterConnection->beginTransaction();
         $this->inTransaction = true;
     }
 
+    #[Override]
     public function commit(): void
     {
         $this->masterConnection->commit();
         $this->inTransaction = false;
     }
 
+    #[Override]
     public function rollback(): void
     {
         $this->masterConnection->rollback();
         $this->inTransaction = false;
     }
 
+    #[Override]
     public function getLastInsertedId(?string $name = null): string
     {
         return $this->masterConnection->getLastInsertedId($name);
     }
 
+    #[Override]
     public function getUpdateRowCountMode(): UpdateRowCountMode
     {
         return $this->masterConnection->getUpdateRowCountMode();
     }
 
+    #[Override]
     public function fetchCurrentRows(SelectQueryBuilderInterface $query): array
     {
         return $this->masterConnection->fetchCurrentRows($query);
     }
 
+    #[Override]
     public function getColumnValueNormalizer(): ColumnValueNormalizerInterface
     {
         return $this->masterConnection->getColumnValueNormalizer();
     }
 
+    #[Override]
     public function getDriver(): DriverInterface
     {
         return new MasterSlaveDriver(
@@ -112,6 +127,7 @@ class MasterSlaveConnection implements ConnectionInterface
         );
     }
 
+    #[Override]
     public function getLog(): array
     {
         $masterConnectionLog = $this->masterConnection->getLog();

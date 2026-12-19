@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Driver\MySql;
 
 use InvalidArgumentException;
+use Override;
 use WoohooLabs\Larva\Driver\AbstractQueryTranslator;
 use WoohooLabs\Larva\Driver\SelectTranslatorInterface;
 use WoohooLabs\Larva\Driver\TranslatedQuerySegment;
@@ -23,6 +24,7 @@ use function strtoupper;
  */
 class MySqlSelectTranslator extends AbstractQueryTranslator implements SelectTranslatorInterface
 {
+    #[Override]
     public function translateSelectQuery(SelectQueryInterface $query): TranslatedQuerySegment
     {
         $base = $this->compileTranslatedClauses(

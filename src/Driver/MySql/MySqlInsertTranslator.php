@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Driver\MySql;
 
 use InvalidArgumentException;
+use Override;
 use WoohooLabs\Larva\Driver\AbstractQueryTranslator;
 use WoohooLabs\Larva\Driver\InsertTranslatorInterface;
 use WoohooLabs\Larva\Driver\SelectTranslatorInterface;
@@ -23,6 +24,7 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
     ) {
     }
 
+    #[Override]
     public function translateInsertQuery(InsertQueryInterface $query): TranslatedQuerySegment
     {
         return $this->compileTranslatedClauses(

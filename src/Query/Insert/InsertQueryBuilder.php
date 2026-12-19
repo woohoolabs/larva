@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Query\Insert;
 
 use InvalidArgumentException;
+use Override;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryInterface;
@@ -30,6 +31,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return new InsertQueryBuilder();
     }
 
+    #[Override]
     public function into(string $table): InsertQueryBuilderInterface
     {
         $this->into = $table;
@@ -37,6 +39,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $this;
     }
 
+    #[Override]
     public function columns(array $columns): InsertQueryBuilderInterface
     {
         $this->columns = $columns;
@@ -44,6 +47,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $this;
     }
 
+    #[Override]
     public function values(array $values): InsertQueryBuilderInterface
     {
         $this->values[] = $values;
@@ -51,6 +55,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $this;
     }
 
+    #[Override]
     public function multipleValues(array $values): InsertQueryBuilderInterface
     {
         $this->values = $values;
@@ -58,6 +63,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $this;
     }
 
+    #[Override]
     public function valuesAlias(string $alias): InsertQueryBuilderInterface
     {
         $this->valuesAlias = $alias;
@@ -65,6 +71,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $this;
     }
 
+    #[Override]
     public function onDuplicateKeyUpdate(array $values): InsertQueryBuilderInterface
     {
         if ($values === []) {
@@ -78,6 +85,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $this;
     }
 
+    #[Override]
     public function onDuplicateKeyUpdateExpression(string $column, string $expression, array $params = []): InsertQueryBuilderInterface
     {
         $this->duplicateKeyUpdates[] = ["type" => "raw", "column" => $column, "value" => $expression, "params" => $params];
@@ -85,6 +93,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $this;
     }
 
+    #[Override]
     public function select(SelectQueryBuilderInterface $select): InsertQueryBuilderInterface
     {
         $this->select = $select->toQuery();
@@ -92,6 +101,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $this;
     }
 
+    #[Override]
     public function execute(ConnectionInterface $connection): void
     {
         $sql = $connection
@@ -101,6 +111,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         $connection->execute($sql->getSql(), $sql->getParams());
     }
 
+    #[Override]
     public function tryExecute(ConnectionInterface $connection): bool
     {
         $sql = $connection
@@ -110,6 +121,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $connection->tryExecute($sql->getSql(), $sql->getParams());
     }
 
+    #[Override]
     public function executeStatement(ConnectionInterface $connection): int
     {
         $sql = $connection
@@ -119,6 +131,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
         return $connection->executeStatement($sql->getSql(), $sql->getParams());
     }
 
+    #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
         return $connection
@@ -127,6 +140,7 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
             ->getSql();
     }
 
+    #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
         return $connection
@@ -135,36 +149,43 @@ class InsertQueryBuilder implements InsertQueryBuilderInterface, InsertQueryInte
             ->getParams();
     }
 
+    #[Override]
     public function toQuery(): InsertQueryInterface
     {
         return $this;
     }
 
+    #[Override]
     public function getInto(): string
     {
         return $this->into;
     }
 
+    #[Override]
     public function getColumns(): array
     {
         return $this->columns;
     }
 
+    #[Override]
     public function getValues(): array
     {
         return $this->values;
     }
 
+    #[Override]
     public function getValuesAlias(): string
     {
         return $this->valuesAlias;
     }
 
+    #[Override]
     public function getDuplicateKeyUpdates(): array
     {
         return $this->duplicateKeyUpdates;
     }
 
+    #[Override]
     public function getSelect(): ?SelectQueryInterface
     {
         return $this->select;

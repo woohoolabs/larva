@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Condition;
 
+use Override;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 
 use function count;
@@ -21,6 +22,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return new ConditionBuilder();
     }
 
+    #[Override]
     public function columnToValue(
         string $column,
         string $operator,
@@ -38,6 +40,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function columnToColumn(
         string $column1,
         string $operator,
@@ -57,6 +60,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function columnToExpression(
         string $column,
         string $operator,
@@ -76,6 +80,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function expressionToExpression(
         string $expression1,
         string $operator,
@@ -93,6 +98,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function is(string $column, mixed $value, string $columnPrefix = ""): ConditionBuilderInterface
     {
         $this->conditions[] = [
@@ -106,6 +112,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function isNot(string $column, mixed $value, string $columnPrefix = ""): ConditionBuilderInterface
     {
         $this->conditions[] = [
@@ -119,6 +126,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function inValues(string $column, array $values, string $columnPrefix = ""): ConditionBuilderInterface
     {
         $this->conditions[] = [
@@ -132,6 +140,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function notInValues(string $column, array $values, string $columnPrefix = ""): ConditionBuilderInterface
     {
         $this->conditions[] = [
@@ -145,6 +154,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function inSubselect(
         string $column,
         SelectQueryBuilderInterface $subselect,
@@ -161,6 +171,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function notInSubselect(
         string $column,
         SelectQueryBuilderInterface $subselect,
@@ -177,6 +188,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function exists(SelectQueryBuilderInterface $subselect): ConditionBuilderInterface
     {
         $this->conditions[] = [
@@ -188,6 +200,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function notExists(SelectQueryBuilderInterface $subselect): ConditionBuilderInterface
     {
         $this->conditions[] = [
@@ -199,6 +212,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function some(
         string $column,
         string $operator,
@@ -208,6 +222,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this->quantify("SOME", $column, $operator, $subselect, $columnPrefix);
     }
 
+    #[Override]
     public function any(
         string $column,
         string $operator,
@@ -217,6 +232,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this->quantify("ANY", $column, $operator, $subselect, $columnPrefix);
     }
 
+    #[Override]
     public function all(
         string $column,
         string $operator,
@@ -245,6 +261,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function raw(string $condition, array $params = []): ConditionBuilderInterface
     {
         $this->conditions[] = [
@@ -256,6 +273,7 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function nested(ConditionBuilderInterface $condition): ConditionBuilderInterface
     {
         $this->conditions[] = [
@@ -266,16 +284,19 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function and(): ConditionBuilderInterface
     {
         return $this->operator("AND");
     }
 
+    #[Override]
     public function or(): ConditionBuilderInterface
     {
         return $this->operator("OR");
     }
 
+    #[Override]
     public function operator(string $operator): ConditionBuilderInterface
     {
         $this->conditions[] = [
@@ -286,16 +307,19 @@ class ConditionBuilder implements ConditionBuilderInterface, ConditionsInterface
         return $this;
     }
 
+    #[Override]
     public function toConditions(): ConditionsInterface
     {
         return $this;
     }
 
+    #[Override]
     public function getConditions(): array
     {
         return $this->conditions;
     }
 
+    #[Override]
     public function addConditionGroup(ConditionBuilderInterface $conditions, string $operator = "AND"): void
     {
         if ($this->conditions !== []) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Driver\MySql;
 
 use InvalidArgumentException;
+use Override;
 use WoohooLabs\Larva\Driver\AbstractQueryTranslator;
 use WoohooLabs\Larva\Driver\TranslatedQuerySegment;
 use WoohooLabs\Larva\Driver\UpdateTranslatorInterface;
@@ -17,6 +18,7 @@ class MySqlUpdateTranslator extends AbstractQueryTranslator implements UpdateTra
     ) {
     }
 
+    #[Override]
     public function translateUpdateQuery(UpdateQueryInterface $query): TranslatedQuerySegment
     {
         return $this->compileTranslatedClauses(

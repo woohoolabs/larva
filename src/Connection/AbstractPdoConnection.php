@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Connection;
 
 use Closure;
+use Override;
 use PDO;
 use PDOException;
 use PDOStatement;
@@ -56,6 +57,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         $this->logger = new Logger($isLogging);
     }
 
+    #[Override]
     public function fetchAll(string $sql, array $params = []): array
     {
         $statement = $this->query($sql, $params);
@@ -63,6 +65,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $statement->fetchAll();
     }
 
+    #[Override]
     public function fetch(string $sql, array $params = []): iterable
     {
         $statement = $this->query($sql, $params);
@@ -76,6 +79,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         }
     }
 
+    #[Override]
     public function fetchColumn(string $sql, array $params = []): mixed
     {
         $statement = $this->query($sql, $params);
@@ -83,11 +87,13 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $statement->fetchColumn();
     }
 
+    #[Override]
     public function execute(string $sql, array $params = []): void
     {
         $this->query($sql, $params);
     }
 
+    #[Override]
     public function tryExecute(string $sql, array $params = []): bool
     {
         try {
@@ -97,11 +103,13 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         }
     }
 
+    #[Override]
     public function executeStatement(string $sql, array $params = []): int
     {
         return $this->query($sql, $params)->rowCount();
     }
 
+    #[Override]
     public function beginTransaction(): void
     {
         if ($this->executeSql("BEGIN", [], fn (): bool => $this->getPdo()->beginTransaction()) === false) {
@@ -109,6 +117,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         }
     }
 
+    #[Override]
     public function commit(): void
     {
         if ($this->executeSql("COMMIT", [], fn (): bool => $this->getPdo()->commit()) === false) {
@@ -116,6 +125,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         }
     }
 
+    #[Override]
     public function rollback(): void
     {
         if ($this->executeSql("ROLLBACK", [], fn (): bool => $this->getPdo()->rollBack()) === false) {
@@ -123,6 +133,7 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         }
     }
 
+    #[Override]
     public function getLastInsertedId(?string $name = null): string
     {
         $id = $this
@@ -135,11 +146,13 @@ abstract class AbstractPdoConnection implements ConnectionInterface
         return $id;
     }
 
+    #[Override]
     public function getDriver(): DriverInterface
     {
         return $this->driver;
     }
 
+    #[Override]
     public function getLog(): array
     {
         return $this->logger->getLog();

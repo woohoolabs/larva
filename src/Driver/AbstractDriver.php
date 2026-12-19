@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Driver;
 
+use Override;
 use WoohooLabs\Larva\Query\Delete\DeleteQueryInterface;
 use WoohooLabs\Larva\Query\Insert\InsertQueryInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryInterface;
@@ -28,6 +29,7 @@ abstract class AbstractDriver implements DriverInterface
 
     abstract protected function createTruncateTranslator(): TruncateTranslatorInterface;
 
+    #[Override]
     public function translateSelectQuery(SelectQueryInterface $query): TranslatedQuerySegment
     {
         return $this
@@ -35,6 +37,7 @@ abstract class AbstractDriver implements DriverInterface
             ->translateSelectQuery($query);
     }
 
+    #[Override]
     public function translateInsertQuery(InsertQueryInterface $query): TranslatedQuerySegment
     {
         return $this
@@ -42,6 +45,7 @@ abstract class AbstractDriver implements DriverInterface
             ->translateInsertQuery($query);
     }
 
+    #[Override]
     public function translateUpdateQuery(UpdateQueryInterface $query): TranslatedQuerySegment
     {
         return $this
@@ -49,6 +53,7 @@ abstract class AbstractDriver implements DriverInterface
             ->translateUpdateQuery($query);
     }
 
+    #[Override]
     public function translateDeleteQuery(DeleteQueryInterface $query): TranslatedQuerySegment
     {
         return $this
@@ -56,6 +61,7 @@ abstract class AbstractDriver implements DriverInterface
             ->translateDeleteQuery($query);
     }
 
+    #[Override]
     public function translateTruncateQuery(TruncateQueryInterface $query): TranslatedQuerySegment
     {
         return $this

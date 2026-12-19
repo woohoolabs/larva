@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Type;
 
 use JsonException;
+use Override;
 use stdClass;
 
 use function checkdate;
@@ -30,6 +31,7 @@ use const SORT_STRING;
 
 abstract class AbstractColumnValueNormalizer implements ColumnValueNormalizerInterface
 {
+    #[Override]
     final public function isEquivalent(ColumnType $type, mixed $left, mixed $right): bool
     {
         if ($type === ColumnType::NeverEquivalent) {

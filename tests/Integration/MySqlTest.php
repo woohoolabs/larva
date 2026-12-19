@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Larva\Tests\Integration;
 
 use InvalidArgumentException;
+use Override;
 use PDO;
 use Pdo\Mysql;
 use PDOException;
@@ -32,6 +33,7 @@ final class MySqlTest extends TestCase
 {
     private MySqlPdoConnection $connection;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->connection = $this->connect();

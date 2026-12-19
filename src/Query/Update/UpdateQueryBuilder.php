@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Update;
 
+use Override;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
@@ -25,6 +26,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return new UpdateQueryBuilder();
     }
 
+    #[Override]
     public function table(string $table, string $alias = ""): UpdateQueryBuilderInterface
     {
         $this->table = [
@@ -35,6 +37,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $this;
     }
 
+    #[Override]
     public function setValue(string $column, mixed $value): UpdateQueryBuilderInterface
     {
         $this->values[] = [
@@ -46,6 +49,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $this;
     }
 
+    #[Override]
     public function setValues(array $values): UpdateQueryBuilderInterface
     {
         foreach ($values as $column => $value) {
@@ -55,6 +59,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $this;
     }
 
+    #[Override]
     public function setRawValue(string $column, string $value, array $params = []): UpdateQueryBuilderInterface
     {
         $this->values[] = [
@@ -67,6 +72,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $this;
     }
 
+    #[Override]
     public function setRawValues(array $values, array $params = []): UpdateQueryBuilderInterface
     {
         foreach ($values as $column => $value) {
@@ -78,6 +84,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $this;
     }
 
+    #[Override]
     public function where(ConditionBuilderInterface $where): UpdateQueryBuilderInterface
     {
         $this->where = $where->toConditions();
@@ -85,6 +92,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $this;
     }
 
+    #[Override]
     public function addWhereGroup(ConditionBuilderInterface $where, string $operator = "AND"): UpdateQueryBuilderInterface
     {
         $this->where = $this->where === null ? new ConditionBuilder() : clone $this->where;
@@ -94,6 +102,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $this;
     }
 
+    #[Override]
     public function execute(ConnectionInterface $connection): void
     {
         $sql = $connection
@@ -103,6 +112,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         $connection->execute($sql->getSql(), $sql->getParams());
     }
 
+    #[Override]
     public function tryExecute(ConnectionInterface $connection): bool
     {
         $sql = $connection
@@ -112,6 +122,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $connection->tryExecute($sql->getSql(), $sql->getParams());
     }
 
+    #[Override]
     public function executeStatement(ConnectionInterface $connection): int
     {
         $sql = $connection
@@ -121,6 +132,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
         return $connection->executeStatement($sql->getSql(), $sql->getParams());
     }
 
+    #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
         return $connection
@@ -129,6 +141,7 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
             ->getSql();
     }
 
+    #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
         return $connection
@@ -137,21 +150,25 @@ class UpdateQueryBuilder implements UpdateQueryBuilderInterface, UpdateQueryInte
             ->getParams();
     }
 
+    #[Override]
     public function toQuery(): UpdateQueryInterface
     {
         return $this;
     }
 
+    #[Override]
     public function getTable(): array
     {
         return $this->table;
     }
 
+    #[Override]
     public function getValues(): array
     {
         return $this->values;
     }
 
+    #[Override]
     public function getWhere(): ?ConditionsInterface
     {
         return $this->where;

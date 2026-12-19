@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Delete;
 
+use Override;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
@@ -19,6 +20,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
         return new DeleteQueryBuilder();
     }
 
+    #[Override]
     public function from(string $table): DeleteQueryBuilderInterface
     {
         $this->from = $table;
@@ -26,6 +28,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
         return $this;
     }
 
+    #[Override]
     public function where(ConditionBuilderInterface $where): DeleteQueryBuilderInterface
     {
         $this->where = $where->toConditions();
@@ -33,6 +36,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
         return $this;
     }
 
+    #[Override]
     public function addWhereGroup(ConditionBuilderInterface $where, string $operator = "AND"): DeleteQueryBuilderInterface
     {
         $this->where = $this->where === null ? new ConditionBuilder() : clone $this->where;
@@ -42,6 +46,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
         return $this;
     }
 
+    #[Override]
     public function execute(ConnectionInterface $connection): void
     {
         $sql = $connection
@@ -51,6 +56,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
         $connection->execute($sql->getSql(), $sql->getParams());
     }
 
+    #[Override]
     public function tryExecute(ConnectionInterface $connection): bool
     {
         $sql = $connection
@@ -60,6 +66,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
         return $connection->tryExecute($sql->getSql(), $sql->getParams());
     }
 
+    #[Override]
     public function executeStatement(ConnectionInterface $connection): int
     {
         $sql = $connection
@@ -69,6 +76,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
         return $connection->executeStatement($sql->getSql(), $sql->getParams());
     }
 
+    #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
         return $connection
@@ -77,6 +85,7 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
             ->getSql();
     }
 
+    #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
         return $connection
@@ -85,16 +94,19 @@ class DeleteQueryBuilder implements DeleteQueryBuilderInterface, DeleteQueryInte
             ->getParams();
     }
 
+    #[Override]
     public function toQuery(): DeleteQueryInterface
     {
         return $this;
     }
 
+    #[Override]
     public function getFrom(): string
     {
         return $this->from;
     }
 
+    #[Override]
     public function getWhere(): ?ConditionsInterface
     {
         return $this->where;

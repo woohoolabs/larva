@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Larva\Query\Select;
 
+use Override;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
@@ -45,6 +46,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return new SelectQueryBuilder();
     }
 
+    #[Override]
     public function selectColumns(array $columns, string $prefix = ""): SelectQueryBuilderInterface
     {
         foreach ($columns as $field) {
@@ -54,6 +56,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function selectColumn(string $column, string $prefix = "", string $alias = ""): SelectQueryBuilderInterface
     {
         $this->select[] = [
@@ -66,6 +69,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function selectValue(mixed $value, string $alias = ""): SelectQueryBuilderInterface
     {
         $this->select[] = ["type" => "value", "value" => $value, "alias" => $alias];
@@ -73,6 +77,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function selectExpressions(array $expressions): SelectQueryBuilderInterface
     {
         foreach ($expressions as $expression) {
@@ -82,6 +87,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function selectExpression(string $expression, string $alias = ""): SelectQueryBuilderInterface
     {
         $this->select[] = [
@@ -94,6 +100,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function selectCount(
         string $column = "*",
         string $prefix = "",
@@ -111,6 +118,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function distinct(bool $isDistinct = true): SelectQueryBuilderInterface
     {
         $this->distinct = $isDistinct;
@@ -118,6 +126,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function from(string $table, string $alias = ""): SelectQueryBuilderInterface
     {
         $this->from = [
@@ -129,6 +138,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function fromSubquery(SelectQueryBuilderInterface $subquery, string $alias): SelectQueryBuilderInterface
     {
         $this->from = [
@@ -140,16 +150,19 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function leftJoin(string $table, string $alias = ""): SelectQueryBuilderInterface
     {
         return $this->join($table, $alias, "LEFT");
     }
 
+    #[Override]
     public function rightJoin(string $table, string $alias = ""): SelectQueryBuilderInterface
     {
         return $this->join($table, $alias, "RIGHT");
     }
 
+    #[Override]
     public function join(string $table, string $alias = "", string $type = ""): SelectQueryBuilderInterface
     {
         $this->join[] = [
@@ -161,6 +174,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function on(ConditionBuilderInterface $on): SelectQueryBuilderInterface
     {
         $this->join[] = [
@@ -171,6 +185,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function where(ConditionBuilderInterface $where): SelectQueryBuilderInterface
     {
         $this->where = $where->toConditions();
@@ -178,6 +193,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function addWhereGroup(ConditionBuilderInterface $where, string $operator = "AND"): SelectQueryBuilderInterface
     {
         $this->where = $this->where === null ? new ConditionBuilder() : clone $this->where;
@@ -187,6 +203,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function groupBy(string $attribute): SelectQueryBuilderInterface
     {
         $this->groupBy[] = $attribute;
@@ -194,6 +211,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function groupByAttributes(array $attributes): SelectQueryBuilderInterface
     {
         foreach ($attributes as $attribute) {
@@ -203,6 +221,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function groupByExpression(string $expression): SelectQueryBuilderInterface
     {
         $this->groupBy[] = ["expression" => $expression];
@@ -210,6 +229,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function having(ConditionBuilderInterface $having): SelectQueryBuilderInterface
     {
         $this->having = $having->toConditions();
@@ -217,6 +237,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function addHavingGroup(ConditionBuilderInterface $having, string $operator = "AND"): SelectQueryBuilderInterface
     {
         $this->having = $this->having === null ? new ConditionBuilder() : clone $this->having;
@@ -226,6 +247,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function orderByAttribute(string $attribute, string $direction = "ASC"): SelectQueryBuilderInterface
     {
         $this->orderBy[] = ["type" => "attribute", "attribute" => $attribute, "direction" => $direction];
@@ -233,6 +255,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function orderByExpression(string $expression, string $direction = "ASC"): SelectQueryBuilderInterface
     {
         $this->orderBy[] = ["type" => "expression", "expression" => $expression, "direction" => $direction];
@@ -240,6 +263,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function limit(?int $limit): SelectQueryBuilderInterface
     {
         $this->limit = $limit;
@@ -247,6 +271,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function offset(?int $offset): SelectQueryBuilderInterface
     {
         $this->offset = $offset;
@@ -254,6 +279,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function lockForShare(): SelectQueryBuilderInterface
     {
         $this->lock = [
@@ -263,6 +289,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function lockForUpdate(): SelectQueryBuilderInterface
     {
         $this->lock = [
@@ -272,6 +299,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function lock(string $mode): SelectQueryBuilderInterface
     {
         $this->lock = [
@@ -282,6 +310,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function union(SelectQueryBuilderInterface $query, bool $distinct = true): SelectQueryBuilderInterface
     {
         $this->unions[] = [
@@ -292,6 +321,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this;
     }
 
+    #[Override]
     public function fetchAll(ConnectionInterface $connection): array
     {
         $query = $connection
@@ -301,6 +331,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $connection->fetchAll($query->getSql(), $query->getParams());
     }
 
+    #[Override]
     public function fetch(ConnectionInterface $connection): iterable
     {
         $query = $connection
@@ -310,6 +341,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $connection->fetch($query->getSql(), $query->getParams());
     }
 
+    #[Override]
     public function fetchColumn(ConnectionInterface $connection): mixed
     {
         $query = $connection
@@ -319,6 +351,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $connection->fetchColumn($query->getSql(), $query->getParams());
     }
 
+    #[Override]
     public function getSql(ConnectionInterface $connection): string
     {
         return $connection
@@ -327,6 +360,7 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
             ->getSql();
     }
 
+    #[Override]
     public function getParams(ConnectionInterface $connection): array
     {
         return $connection
@@ -335,21 +369,25 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
             ->getParams();
     }
 
+    #[Override]
     public function toQuery(): SelectQueryInterface
     {
         return $this;
     }
 
+    #[Override]
     public function getSelectExpressions(): array
     {
         return $this->select;
     }
 
+    #[Override]
     public function isDistinct(): bool
     {
         return $this->distinct;
     }
 
+    #[Override]
     public function getFrom(): array
     {
         return $this->from;
@@ -361,46 +399,55 @@ class SelectQueryBuilder implements SelectQueryBuilderInterface, SelectQueryInte
         return $this->aggregate;
     }
 
+    #[Override]
     public function getJoins(): array
     {
         return $this->join;
     }
 
+    #[Override]
     public function getWhere(): ?ConditionsInterface
     {
         return $this->where;
     }
 
+    #[Override]
     public function getGroupBy(): array
     {
         return $this->groupBy;
     }
 
+    #[Override]
     public function getHaving(): ?ConditionsInterface
     {
         return $this->having;
     }
 
+    #[Override]
     public function getOrderBy(): array
     {
         return $this->orderBy;
     }
 
+    #[Override]
     public function getLimit(): ?int
     {
         return $this->limit;
     }
 
+    #[Override]
     public function getOffset(): ?int
     {
         return $this->offset;
     }
 
+    #[Override]
     public function getUnions(): array
     {
         return $this->unions;
     }
 
+    #[Override]
     public function getLock(): array
     {
         return $this->lock;
