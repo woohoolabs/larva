@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.0 - 2026-12-19
 
 ADDED:
 
@@ -9,12 +9,6 @@ ADDED:
 CHANGED:
 
 - **Breaking change.** Connection implementations must provide `getUpdateRowCountMode()`, `fetchCurrentRows()` and `getColumnValueNormalizer()`. Use `DefaultColumnValueNormalizer` for portable rules.
-
-REMOVED:
-
-DEPRECATED:
-
-FIXED:
 
 ## 0.9.0 - 2026-12-18
 
