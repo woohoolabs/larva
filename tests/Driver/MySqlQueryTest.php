@@ -10,6 +10,7 @@ use PHPUnit\Framework\TestCase;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Delete\DeleteQueryBuilder;
+use WoohooLabs\Larva\Query\Expression;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
 use WoohooLabs\Larva\Query\Update\UpdateQueryBuilder;
@@ -166,6 +167,41 @@ final class MySqlQueryTest extends TestCase
 
         self::assertSame("INSERT INTO `items` (`id`, `label`) VALUES (?,?),(?,?)", trim($result->getSql()));
         self::assertSame([1, "one", 2, null], $result->getParams());
+    }
+
+    public function testInsertExpressionsKeepBindingsInOrderAcrossRowsAndDuplicateKeyAssignments(): void
+    {
+        $insert = InsertQueryBuilder::create()
+            ->into("items")
+            ->columns(["id", "label", "flag"])
+            ->multipleValues([
+                [1, "UTC_TIMESTAMP(6)", null],
+                ["id" => 2, "label" => new Expression("CONCAT(?, ?)", ["two", "!"]), "flag" => new Expression("DEFAULT")],
+                [new Expression("? + 1", [2]), "three", true],
+                [4, "four", false],
+            ])
+            ->valuesAlias("incoming")
+            ->onDuplicateKeyUpdateExpression("label", "CONCAT(incoming.label, ?)", ["?"]);
+        $result = (new MySqlDriver())->translateInsertQuery($insert->toQuery());
+
+        self::assertSame(
+            "INSERT INTO `items` (`id`, `label`, `flag`) VALUES (?,?,?),(?,CONCAT(?, ?),DEFAULT),(? + 1,?,?),(?,?,?)"
+            . " AS `incoming` ON DUPLICATE KEY UPDATE `label` = CONCAT(incoming.label, ?)",
+            trim($result->getSql())
+        );
+        self::assertSame([1, "UTC_TIMESTAMP(6)", null, 2, "two", "!", 2, "three", 1, 4, "four", 0, "?"], $result->getParams());
+    }
+
+    public function testInsertRejectsAnEmptyExpression(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new Expression("  ");
+    }
+
+    public function testInsertRejectsNamedExpressionParameters(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new Expression("UPPER(:label)", ["label" => "one"]);
     }
 
     public function testAddingConditionsToClonedWritesPreservesBothOriginals(): void

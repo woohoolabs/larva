@@ -172,6 +172,31 @@ state on the writer, for example after an ambiguous zero-row write in a
 transaction. MySQL uses a shared locking read unless the builder specifies
 a lock. The original builder is unchanged. For ordinary reads use `fetchAll()`.
 
+### Expressions in INSERT values
+
+Use an `Expression` for a value that MySQL should compute. Each expression
+takes a trusted SQL literal and an optional list of positional parameters.
+Bind external values with `?` placeholders. Ordinary strings are always bound
+as data, including strings that look like SQL.
+
+```php
+use WoohooLabs\Larva\Query\Expression;
+use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
+
+$insert = InsertQueryBuilder::create()
+    ->into("messages")
+    ->columns(["id", "available_at"])
+    ->multipleValues([
+        [1, new Expression("UTC_TIMESTAMP(6)")],
+        [2, new Expression("DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? SECOND)", [$delay])],
+        [3, null],
+    ]);
+$insert->execute($connection);
+```
+
+Both `values()` and `multipleValues()` preserve the order of bindings across
+rows, followed by any parameters in the duplicate key assignments.
+
 ### Insert or update on a duplicate key
 
 `onDuplicateKeyUpdate()` binds the values of an associative array to the

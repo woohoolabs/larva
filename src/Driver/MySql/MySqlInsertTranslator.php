@@ -10,6 +10,7 @@ use WoohooLabs\Larva\Driver\AbstractQueryTranslator;
 use WoohooLabs\Larva\Driver\InsertTranslatorInterface;
 use WoohooLabs\Larva\Driver\SelectTranslatorInterface;
 use WoohooLabs\Larva\Driver\TranslatedQuerySegment;
+use WoohooLabs\Larva\Query\Expression;
 use WoohooLabs\Larva\Query\Insert\InsertQueryInterface;
 
 use function array_fill;
@@ -82,10 +83,25 @@ class MySqlInsertTranslator extends AbstractQueryTranslator implements InsertTra
         $patterns = [];
         foreach ($rows as $row) {
             $width = count($row);
-            $patterns[$width] ??= "(" . implode(",", array_fill(0, $width, "?")) . "),";
-            $values .= $patterns[$width];
+            $expressions = null;
+            $position = 0;
             foreach ($row as $value) {
-                $params[] = $value;
+                if ($value instanceof Expression) {
+                    $expressions ??= array_fill(0, $width, "?");
+                    $expressions[$position] = $value->getSql();
+                    foreach ($value->getParams() as $param) {
+                        $params[] = $param;
+                    }
+                } else {
+                    $params[] = $value;
+                }
+                ++$position;
+            }
+            if ($expressions === null) {
+                $patterns[$width] ??= "(" . implode(",", array_fill(0, $width, "?")) . "),";
+                $values .= $patterns[$width];
+            } else {
+                $values .= "(" . implode(",", $expressions) . "),";
             }
         }
         $values = rtrim($values, ",");

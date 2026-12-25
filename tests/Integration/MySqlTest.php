@@ -17,6 +17,7 @@ use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 use WoohooLabs\Larva\Connection\UpdateRowCountMode;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Delete\DeleteQueryBuilder;
+use WoohooLabs\Larva\Query\Expression;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
@@ -516,6 +517,30 @@ final class MySqlTest extends TestCase
             ->orderByAttribute("s.order", "DESC");
 
         self::assertSame([["order" => 2, "total" => 1], ["order" => 1, "total" => 2]], $query->fetchAll($this->connection));
+    }
+
+    #[DataProvider("prepareModes")]
+    public function testInsertExpressionsBindValuesInSingleAndMultipleRows(bool $emulate): void
+    {
+        $connection = $this->connect(options: [PDO::ATTR_EMULATE_PREPARES => $emulate]);
+        $connection->execute("CREATE TEMPORARY TABLE messages (id INT PRIMARY KEY, label VARCHAR(100), available_at DATETIME(6))");
+        $schedule = new Expression("DATE_ADD(?, INTERVAL ? SECOND)", ["2026-01-31 23:59:58.123456", 10]);
+        InsertQueryBuilder::create()
+            ->into("messages")
+            ->columns(["id", "label", "available_at"])
+            ->values([1, new Expression("CONCAT(?, ?)", ["O'Reilly", "?"]), $schedule])
+            ->execute($connection);
+        InsertQueryBuilder::create()
+            ->into("messages")
+            ->columns(["id", "label", "available_at"])
+            ->multipleValues([[2, "NOW()", $schedule], [3, new Expression("UPPER(?)", ["three"]), null]])
+            ->execute($connection);
+
+        self::assertSame([
+            ["id" => 1, "label" => "O'Reilly?", "available_at" => "2026-02-01 00:00:08.123456"],
+            ["id" => 2, "label" => "NOW()", "available_at" => "2026-02-01 00:00:08.123456"],
+            ["id" => 3, "label" => "THREE", "available_at" => null],
+        ], $connection->fetchAll("SELECT * FROM messages ORDER BY id"));
     }
 
     public function testBulkUpsertUsesEachIncomingRowAndBindsUpdateValues(): void

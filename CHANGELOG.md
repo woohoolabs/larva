@@ -2,6 +2,8 @@
 
 ADDED:
 
+- Use `WoohooLabs\Larva\Query\Expression` to insert SQL expressions with positional parameters in MySQL `values()` and `multipleValues()` calls.
+
 CHANGED:
 
 REMOVED:
